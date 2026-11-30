@@ -4,6 +4,18 @@ import { LEGAL_DEFAULT_SECTIONS } from "@/lib/legal/content";
 
 export type DocData = Record<string, unknown>;
 
+/**
+ * 문구 초안 미리보기 (2026-11-30, 브랜드북·사업전략 반영 초안).
+ * 배포 환경변수 CMS_DRAFT=1 이면(스테이징에만 설정) 공개 페이지 문서는 DB(site_content)의 수정값을 무시하고 코드 기본값(새 초안)만 보여준다.
+ * 운영과 스테이징이 같은 DB를 쓰므로, DB 를 건드리지 않고도 스테이징에서 초안을 검토하기 위한 장치다.
+ * 설정(settings.*) · 색상 테마(global.theme*) · SEO(seo.*) · 약관(legal.*)은 초안 모드에서도 DB 값을 그대로 쓴다.
+ * 운영 반영 때는 이 변수를 쓰지 않고, 덮어쓰고 있는 DB 행을 정리(백업 후 삭제 또는 새 값 저장)한다.
+ */
+export const DRAFT_PAGES: ReadonlySet<DocDef["page"]> = new Set<DocDef["page"]>(["global", "home", "social", "matching", "apply", "news", "partner", "pricing", "benefits"]);
+export const isDraftMode = (): boolean => process.env.CMS_DRAFT === "1";
+/** 초안 모드에서 DB 값을 무시할 문서인지 */
+export const draftIgnoresDb = (def: DocDef, draft = isDraftMode()): boolean => draft && DRAFT_PAGES.has(def.page) && !def.id.startsWith("global.theme");
+
 /** 기본값 위에 DB 값을 덮어쓴다(얕은 병합: 리스트는 통째로 교체). 약관 조항 기본값은 lib/legal/content.ts */
 export function mergeDoc(def: DocDef, dbData: DocData | null | undefined): DocData {
   const base: DocData = { ...def.defaults };
@@ -33,7 +45,7 @@ export async function getPageDocs(page: DocDef["page"] | DocDef["page"][]): Prom
   const defs = DOCS.filter((d) => pages.includes(d.page));
   const rows = await loadRows(defs.map((d) => d.id));
   const out: Record<string, DocData> = {};
-  for (const d of defs) out[d.id] = mergeDoc(d, rows.get(d.id));
+  for (const d of defs) out[d.id] = mergeDoc(d, draftIgnoresDb(d) ? null : rows.get(d.id));
   return out;
 }
 
@@ -41,7 +53,7 @@ export async function getDoc(id: string): Promise<DocData> {
   const def = DOC_BY_ID.get(id);
   if (!def) return {};
   const rows = await loadRows([id]);
-  return mergeDoc(def, rows.get(id));
+  return mergeDoc(def, draftIgnoresDb(def) ? null : rows.get(id));
 }
 
 /** 문자열 접근 헬퍼 */

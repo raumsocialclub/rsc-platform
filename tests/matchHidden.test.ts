@@ -6,6 +6,19 @@ import { mentionsMatching } from "@/lib/settings/matchPreview";
 import { SEO_DOCS } from "@/lib/seo/schema";
 import { SETTINGS_DOCS } from "@/lib/settings/schema";
 
+/** 2026-11-23 이전의 llms.txt 기본 본문 — 숨김 정리 규칙 확인용 픽스처 */
+const OLD_LLMS = `# 라움소셜클럽 (RAUM SOCIAL CLUB, RSC)
+
+> 라움(RAUM)이 검증한 싱글 회원들이 서울 강남 라움아트센터의 공간에서 문화·미식·운동·회복 프로그램을 함께 경험하고 관계를 이어가는 프라이빗 소셜 커뮤니티입니다. 두 가지 방식으로 만납니다 — 소셜클럽(/social: 함께 경험하며 가까워지는 커뮤니티)과 1:1 매칭(/matching: 전담 디렉터가 검증된 회원 중 한 분을 직접 소개). 상담 후 초대제로 가입합니다.
+
+## 핵심 사실
+- 운영: 주식회사 트라움에스앤씨(대표 김진민) · 서울특별시 강남구 언주로 564 (역삼동)
+- 가입: 법률상 배우자가 없는 싱글. 사이트에서 상담을 신청하고 가입 심사(신분증·혼인관계증명서·재직 증빙) 후 초대코드로 가입
+- 멤버십: 소셜클럽(가입비 · 1년 회원 자격 · 행사 6회 · 초대권 2매 · 결혼중개 아님) · 1:1 매칭(결혼중개) RAUM CLASSIC 가입비 4,400,000원 · RAUM SIGNATURE 8,800,000원 · RAUM PRIVÉ 22,000,000원(모두 VAT 포함, /matching 에 공개) · RSC PREVIEW(가입 전 행사 1회). 소셜클럽 가입비는 상담에서 안내, 자동 갱신 없음, 1:1 만남은 실제 대면 시에만 차감, 성혼사례금 없음
+- 프로그램: 월 1회 RSC TASTE SOCIAL(ART WALK, SUNDAY RESET, TASTE TABLE, ONE QUESTION SALON, AFTER HOURS, RUN & BRUNCH) · 1:1 매칭 회원 전용 분기 RAUM SOCIAL NIGHT 와 연말 GRAND SOCIAL BALL · 1:1 매칭 회원 연 6회(1·3·6·8·10·12월) 프리미엄 미팅 파티 RAUM SOLO(1회 참여권 포함)
+- 문의: 02-6925-4786 · theraumai@gmail.com · 인스타그램 @raum_socialclub
+`;
+
 /** 1:1 매칭 전체 숨김 (2026-11-23, 카카오 비즈니스 채널 심사 「만남주선」 반려 대응): 설정·경로·llms.txt·API 닫힘·화면 배선. 전부 기본 문구·가상 값으로 확인 */
 describe("1:1 매칭 전체 숨김 — 설정과 경로", () => {
   it("설정 기본값은 켬이고 사전등록 모드보다 앞에 있는 스위치다", () => {
@@ -40,9 +53,8 @@ describe("1:1 매칭 전체 숨김 — 설정과 경로", () => {
     expect(matchVisibility({ matchHidden: false, matchPreview: true })).toEqual({ hidden: false, preview: true, scrub: true });
     expect(matchVisibility({ matchHidden: false, matchPreview: false })).toEqual({ hidden: false, preview: false, scrub: false });
   });
-  it("llmsHidden: 기본 llms.txt 본문에서 1:1 매칭 언급이 모두 사라지고 사전등록 안내 줄도 없다", () => {
-    const ai = SEO_DOCS.find((d) => d.id === "seo.ai")!;
-    const before = String(ai.defaults.llmsText);
+  it("llmsHidden: 1:1 매칭이 든 llms.txt 본문(2026-11-23 이전 기본값)에서 1:1 매칭 언급이 모두 사라지고 사전등록 안내 줄도 없다", () => {
+    const before = OLD_LLMS;
     expect(before).toMatch(/1:1 매칭/);
     const after = llmsHidden(before);
     expect(mentionsMatching(after)).toBe(false);
@@ -51,6 +63,12 @@ describe("1:1 매칭 전체 숨김 — 설정과 경로", () => {
     expect(after).toMatch(/- 운영: 주식회사 트라움에스앤씨/);
     expect(after).toMatch(/- 프로그램: 월 1회 RSC TASTE SOCIAL/);
     expect(after).toMatch(/- 문의: /);
+  });
+  it("2026-11-30 기본 llms.txt 본문은 1:1 매칭이 없어 숨김 정리를 거쳐도 그대로다", () => {
+    const ai = SEO_DOCS.find((d) => d.id === "seo.ai")!;
+    const text = String(ai.defaults.llmsText);
+    expect(mentionsMatching(text)).toBe(false);
+    expect(llmsHidden(text).trim()).toBe(text.trim());
   });
 });
 

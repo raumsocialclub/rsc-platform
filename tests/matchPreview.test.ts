@@ -4,6 +4,19 @@ import { SEO_DOCS } from "@/lib/seo/schema";
 import { SETTINGS_DOCS } from "@/lib/settings/schema";
 import { DOC_BY_ID } from "@/lib/cms/schema";
 
+/** 2026-11-23 이전의 llms.txt 기본 본문 — 정리 규칙 확인용 픽스처 (기본값은 2026-11-30 부터 1:1 매칭을 말하지 않는다) */
+const OLD_LLMS = `# 라움소셜클럽 (RAUM SOCIAL CLUB, RSC)
+
+> 라움(RAUM)이 검증한 싱글 회원들이 서울 강남 라움아트센터의 공간에서 문화·미식·운동·회복 프로그램을 함께 경험하고 관계를 이어가는 프라이빗 소셜 커뮤니티입니다. 두 가지 방식으로 만납니다 — 소셜클럽(/social: 함께 경험하며 가까워지는 커뮤니티)과 1:1 매칭(/matching: 전담 디렉터가 검증된 회원 중 한 분을 직접 소개). 상담 후 초대제로 가입합니다.
+
+## 핵심 사실
+- 운영: 주식회사 트라움에스앤씨(대표 김진민) · 서울특별시 강남구 언주로 564 (역삼동)
+- 가입: 법률상 배우자가 없는 싱글. 사이트에서 상담을 신청하고 가입 심사(신분증·혼인관계증명서·재직 증빙) 후 초대코드로 가입
+- 멤버십: 소셜클럽(가입비 · 1년 회원 자격 · 행사 6회 · 초대권 2매 · 결혼중개 아님) · 1:1 매칭(결혼중개) RAUM CLASSIC 가입비 4,400,000원 · RAUM SIGNATURE 8,800,000원 · RAUM PRIVÉ 22,000,000원(모두 VAT 포함, /matching 에 공개) · RSC PREVIEW(가입 전 행사 1회). 소셜클럽 가입비는 상담에서 안내, 자동 갱신 없음, 1:1 만남은 실제 대면 시에만 차감, 성혼사례금 없음
+- 프로그램: 월 1회 RSC TASTE SOCIAL(ART WALK, SUNDAY RESET, TASTE TABLE, ONE QUESTION SALON, AFTER HOURS, RUN & BRUNCH) · 1:1 매칭 회원 전용 분기 RAUM SOCIAL NIGHT 와 연말 GRAND SOCIAL BALL · 1:1 매칭 회원 연 6회(1·3·6·8·10·12월) 프리미엄 미팅 파티 RAUM SOLO(1회 참여권 포함)
+- 문의: 02-6925-4786 · theraumai@gmail.com · 인스타그램 @raum_socialclub
+`;
+
 /** 1:1 매칭 사전등록 모드 (2026-11-20 정책): 상세 숨김 규칙과 llms.txt 정리. 전부 기본 문구·가상 문구로 확인 */
 describe("1:1 매칭 사전등록 모드", () => {
   it("설정 기본값은 켬, 사전등록 링크는 /match-check?src=prereg, 티저 문서(matching.preview)가 있다", () => {
@@ -57,9 +70,8 @@ describe("1:1 매칭 사전등록 모드", () => {
     expect(dropMatchingSegments("- 문의: 02-0000-0000")).toBe("- 문의: 02-0000-0000");
     expect(dropMatchingSegments("- 1:1 매칭: 어쩌구")).toBe("");
   });
-  it("llmsPreview: 기본 llms.txt 본문에서 플랜·가입비·회원 행사가 사라지고 사전등록 안내 줄이 들어간다", () => {
-    const ai = SEO_DOCS.find((d) => d.id === "seo.ai")!;
-    const before = String(ai.defaults.llmsText);
+  it("llmsPreview: 1:1 매칭이 든 llms.txt 본문(2026-11-23 이전 기본값)에서 플랜·가입비·회원 행사가 사라지고 사전등록 안내 줄이 들어간다", () => {
+    const before = OLD_LLMS;
     expect(before).toMatch(/RAUM CLASSIC/);
     const after = llmsPreview(before);
     expect(after).not.toMatch(/RAUM CLASSIC|SIGNATURE|PRIVÉ|SOCIAL NIGHT|RAUM SOLO|4,400,000/);
@@ -69,5 +81,13 @@ describe("1:1 매칭 사전등록 모드", () => {
     expect(after).toMatch(/- 운영: 주식회사 트라움에스앤씨/);
     expect(after).toMatch(/- 가입: /);
     expect(after).toMatch(/- 프로그램: 월 1회 RSC TASTE SOCIAL/);
+  });
+  it("2026-11-30 기본 llms.txt 본문은 처음부터 1:1 매칭을 말하지 않는다 (사업전략: 1:1 매칭 보류)", () => {
+    const ai = SEO_DOCS.find((d) => d.id === "seo.ai")!;
+    const text = String(ai.defaults.llmsText);
+    expect(mentionsMatching(text)).toBe(false);
+    expect(llmsPreview(text)).toContain("- 운영: 주식회사 트라움에스앤씨");
+    expect(text).toMatch(/아무나 오지 않는 곳, 그래서 편안한 곳/);
+    expect(text).toMatch(/연 77회/);
   });
 });

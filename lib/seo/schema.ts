@@ -14,7 +14,7 @@ const img = (key: string, label: string, hint?: string): DocDef["fields"][number
 const b = (key: string, label: string): DocDef["fields"][number] => ({ key, label, type: "boolean" });
 
 export const DEFAULT_OG_IMAGE = "/images/hero.jpg";
-export const DEFAULT_DESCRIPTION = "라움(RAUM)이 검증한 싱글 회원들이 라움아트센터의 공간에서 문화·미식·운동·회복 프로그램을 함께 경험하고 관계를 이어가는 프라이빗 소셜 커뮤니티. 상담 후 초대제로 가입합니다.";
+export const DEFAULT_DESCRIPTION = "아무나 오지 않는 곳, 그래서 편안한 곳. 가입 심사를 거친 멤버들이 서울 강남 라움의 공간에서 취향 행사로 자연스럽게 만나는 프라이빗 소셜 클럽. 연 77회 멤버십 행사, 모든 행사 뒤 네트워킹 시간. 상담 후 심사를 거쳐 가입합니다.";
 
 export const AI_BOTS = ["GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "Claude-User", "Claude-SearchBot", "anthropic-ai", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "CCBot"];
 
@@ -35,14 +35,14 @@ export const PUBLIC_PAGES: { key: string; path: string; label: string; priority:
 ];
 
 const PAGE_DEFAULTS: Record<string, { title: string; description: string }> = {
-  home: { title: "라움소셜클럽 | 검증된 싱글 라이프스타일 커뮤니티", description: DEFAULT_DESCRIPTION },
-  social: { title: "소셜클럽", description: "라움이 검증한 싱글 멤버가 월 1회 TASTE SOCIAL(아트·와인·웰니스·러닝·토크·다이닝)에서 반복해 만나는 소셜클럽 멤버십. 결혼중개가 아닌 커뮤니티, 가입 심사 후 초대제로 가입합니다." },
+  home: { title: "라움소셜클럽 | 아무나 오지 않는 곳, 그래서 편안한 곳", description: DEFAULT_DESCRIPTION },
+  social: { title: "멤버십", description: "RAUM SOCIAL CLUB 멤버십 — 회원 자격 1년, 연 77회 멤버십 행사 초대(6개 카테고리 · 소셜모닝 · 소셜나잇 · 라움솔로 · 네트워킹 파티), 모든 행사 뒤 네트워킹 시간. 라움 클래식 · 라움 프리베 두 가지, 가입 심사 후 가입합니다." },
   matching: { title: "1:1 매칭", description: "프로필 열람이 아닌 전담 컨시어지의 직접 소개. 가입 심사와 커뮤니티 활동으로 검증된 회원 중 한 분을 라움의 공간에서 만나는 RSC 1:1 매칭(RAUM CLASSIC · SIGNATURE · PRIVÉ). 가입비 공개, 실제로 만난 경우에만 차감, 성혼사례금 없음." },
   pricing: { title: "멤버십 안내", description: "소셜클럽 · 1:1 매칭(RAUM CLASSIC · SIGNATURE · PRIVÉ) 멤버십 구성 안내." },
   benefits: { title: "정회원 혜택 안내", description: "6개 카테고리 행사 우선참여, 지인 초대권 연 8매, RSC 라운지·미팅룸, 평일 무료주차, 라움아트센터 대관 우선, 제휴 브랜드 할인까지 라움소셜클럽 정회원 혜택." },
-  news: { title: "소식", description: "라움소셜클럽의 새로운 프로그램, 행사 후기, 공지사항을 전합니다." },
-  partner: { title: "제휴문의", description: "브랜드·콘텐츠 협업, 기업·단체 제휴, 공간·행사 협업 제안을 기다립니다. 라움소셜클럽 제휴 담당 연락처와 제안 안내." },
-  fitcheck: { title: "RSC 상담 신청", description: "이름과 연락처만 남기시면 담당자가 직접 연락드립니다. 상담 후 초대코드로 가입할 수 있습니다." },
+  news: { title: "프로그램", description: "라움소셜클럽의 이번 달 멤버십 행사와 프로그램 일정, 행사 후기, 공지사항을 전합니다." },
+  partner: { title: "제휴문의", description: "브랜드·콘텐츠 협업, 기업·단체 제휴, 공간·행사 협업 제안을 기다립니다. RAUM SOCIAL CLUB 제휴 담당 연락처와 제안 안내." },
+  fitcheck: { title: "RSC 상담 신청", description: "이름과 연락처만 남기시면 담당자가 연락드려 멤버십과 이번 달 행사를 안내해 드립니다. 상담 후 가입 심사를 거쳐 가입할 수 있습니다." },
   matchcheck: { title: "3분 프로필 진단 · 나에게 맞는 1:1 소개", description: "프로필을 남기면 담당 디렉터가 검증된 회원 중 어울리는 한 분과의 소개 방향을 안내해 드립니다. 가입비 공개, 실제로 만난 경우에만 차감." },
   terms: { title: "이용약관", description: "라움소셜클럽 이용약관" },
   privacy: { title: "개인정보처리방침", description: "라움소셜클럽 개인정보처리방침" },
@@ -51,13 +51,14 @@ const PAGE_DEFAULTS: Record<string, { title: string; description: string }> = {
 
 const DEFAULT_LLMS = `# 라움소셜클럽 (RAUM SOCIAL CLUB, RSC)
 
-> 라움(RAUM)이 검증한 싱글 회원들이 서울 강남 라움아트센터의 공간에서 문화·미식·운동·회복 프로그램을 함께 경험하고 관계를 이어가는 프라이빗 소셜 커뮤니티입니다. 두 가지 방식으로 만납니다 — 소셜클럽(/social: 함께 경험하며 가까워지는 커뮤니티)과 1:1 매칭(/matching: 전담 디렉터가 검증된 회원 중 한 분을 직접 소개). 상담 후 초대제로 가입합니다.
+> 아무나 오지 않는 곳, 그래서 편안한 곳. RAUM SOCIAL CLUB은 가입 심사를 거친 싱글 멤버들이 서울 강남 라움의 공간(가든 · 볼룸 · 라운지 · 테라스)에서 취향 행사로 자연스럽게 만나는 프라이빗 소셜 클럽입니다. 특정 상대를 소개하지 않으며, 모든 행사 뒤에 멤버끼리 대화하는 네트워킹 시간이 있습니다. 어떤 관계가 될지는 멤버가 정합니다. 상담 후 대면 인터뷰 · 서류 확인을 거쳐 가입합니다.
 
 ## 핵심 사실
 - 운영: 주식회사 트라움에스앤씨(대표 김진민) · 서울특별시 강남구 언주로 564 (역삼동)
-- 가입: 법률상 배우자가 없는 싱글. 사이트에서 상담을 신청하고 가입 심사(신분증·혼인관계증명서·재직 증빙) 후 초대코드로 가입
-- 멤버십: 소셜클럽(가입비 · 1년 회원 자격 · 행사 6회 · 초대권 2매 · 결혼중개 아님) · 1:1 매칭(결혼중개) RAUM CLASSIC 가입비 4,400,000원 · RAUM SIGNATURE 8,800,000원 · RAUM PRIVÉ 22,000,000원(모두 VAT 포함, /matching 에 공개) · RSC PREVIEW(가입 전 행사 1회). 소셜클럽 가입비는 상담에서 안내, 자동 갱신 없음, 1:1 만남은 실제 대면 시에만 차감, 성혼사례금 없음
-- 프로그램: 월 1회 RSC TASTE SOCIAL(ART WALK, SUNDAY RESET, TASTE TABLE, ONE QUESTION SALON, AFTER HOURS, RUN & BRUNCH) · 1:1 매칭 회원 전용 분기 RAUM SOCIAL NIGHT 와 연말 GRAND SOCIAL BALL · 1:1 매칭 회원 연 6회(1·3·6·8·10·12월) 프리미엄 미팅 파티 RAUM SOLO(1회 참여권 포함)
+- 가입: 법률상 배우자가 없는 분으로 가입 기준(전문직 · 공공·교육 · 대기업·언론·금융 · 사업가 · 학력 · 셀럽 · 소득·자산) 중 한 가지 이상 충족. 웹사이트 상담 신청 → 상담 콜 → 라움 대면 인터뷰 · 심사(신분증 · 혼인관계증명서 · 재직 또는 자격 증빙) → 승인 · 가입비 납부 → 첫 행사 초대
+- 멤버십: 회원 자격 1년 · 라움 클래식 / 라움 프리베 두 가지 · 가입비는 상담에서 안내 · 자동 갱신 없음 · 연 77회 멤버십 행사 초대와 행사 회원가 · 지인 초대권 · 평일 무료 주차 · 라움 공간 대관 멤버가 · 라움 제휴 혜택
+- 프로그램(연 77회): 6개 카테고리 행사 월 1회(RAUM ART WALK 전시 · SOCIAL WELLNESS 요가·바레·명상 · TASTE TABLE 와인·미식 디너 · TALK & INSIGHT 질문 살롱·연사 토크 · MUSIC & PERFORMANCE 공연→애프터 소셜 · BRUNCH SOCIAL TIME 가벼운 운동→브런치) · RAUM SOCIAL MORNING 매주 금요일 08:00 무료 · RAUM SOCIAL NIGHT 라운지 나잇 8회 · RAUM SOLO 소규모 프리미엄 파티 6기 · NETWORKING PARTY 분기 파티 4회(12월 GRAND SOCIAL BALL)
+- 행사 흐름: 웰컴 → 취향 프로그램 → 네트워킹 시간(호스트가 테이블 이동과 대화를 도움) → 다음 행사에서 다시
 - 문의: 02-6925-4786 · theraumai@gmail.com · 인스타그램 @raum_socialclub
 - 제휴 문의(/partner): 010-9272-7783 · se.na@theraum.co.kr
 `;
@@ -75,7 +76,7 @@ export const SEO_DOCS: DocDef[] = [
       t("keywords", "검색 키워드", "쉼표로 구분. 네이버가 참고합니다"),
       img("ogImage", "대표 이미지 (카카오톡 · 인스타 공유 미리보기)", "가로 1200 × 세로 630px 권장. 비우면 메인 히어로 사진"),
     ],
-    defaults: { indexing: false, titleSuffix: "라움소셜클럽", defaultDescription: DEFAULT_DESCRIPTION, keywords: "라움소셜클럽, RAUM SOCIAL CLUB, 싱글 커뮤니티, 소셜클럽, 강남 소셜클럽, 라움아트센터, 싱글 모임, 프라이빗 멤버십", ogImage: DEFAULT_OG_IMAGE },
+    defaults: { indexing: false, titleSuffix: "라움소셜클럽", defaultDescription: DEFAULT_DESCRIPTION, keywords: "라움소셜클럽, RAUM SOCIAL CLUB, 프라이빗 소셜 클럽, 소셜클럽 멤버십, 강남 소셜클럽, 싱글 소셜클럽, 네트워킹 파티, 소셜모닝, 라움 클래식, 라움 프리베", ogImage: DEFAULT_OG_IMAGE },
   },
   {
     id: "seo.verify",
@@ -112,7 +113,7 @@ export const SEO_DOCS: DocDef[] = [
       ta("sameAs", "공식 채널 링크", "줄마다 하나. 인스타그램은 자동 포함"),
       img("logo", "로고 (정사각형 · 배경 있는 PNG 권장)", "비우면 엠블럼"),
     ],
-    defaults: { name: "라움소셜클럽", alternateName: "RAUM SOCIAL CLUB", legalName: "주식회사 트라움에스앤씨", description: "라움이 검증한 멤버가 모이는 싱글 라이프스타일 커뮤니티", streetAddress: "언주로 564", addressLocality: "강남구", addressRegion: "서울특별시", postalCode: "", openingHours: "", priceRange: "₩₩₩₩", sameAs: "", logo: "" },
+    defaults: { name: "라움소셜클럽", alternateName: "RAUM SOCIAL CLUB", legalName: "주식회사 트라움에스앤씨", description: "아무나 오지 않는 곳, 그래서 편안한 곳. 가입 심사를 거친 멤버들이 라움의 공간에서 취향을 나누는 프라이빗 소셜 클럽", streetAddress: "언주로 564", addressLocality: "강남구", addressRegion: "서울특별시", postalCode: "", openingHours: "", priceRange: "₩₩₩₩", sameAs: "", logo: "" },
   },
   ...PUBLIC_PAGES.map<DocDef>((p) => ({
     id: `seo.${p.key}`,
