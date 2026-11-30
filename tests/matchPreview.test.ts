@@ -87,7 +87,7 @@ describe("1:1 매칭 사전등록 모드", () => {
     const text = String(ai.defaults.llmsText);
     expect(mentionsMatching(text)).toBe(false);
     expect(llmsPreview(text)).toContain("- 운영: 주식회사 트라움에스앤씨");
-    expect(text).toMatch(/아무나 오지 않는 곳, 그래서 편안한 곳/);
-    expect(text).toMatch(/연 77회/);
+    expect(text).toMatch(/취향으로 시작해, 관계로 완성되는 클럽/);
+    expect(text).not.toMatch(/77회|\d+\s*회/);
   });
 });

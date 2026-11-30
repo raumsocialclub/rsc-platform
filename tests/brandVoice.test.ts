@@ -12,6 +12,8 @@ import { mentionsMatching } from "@/lib/settings/matchPreview";
  */
 const BANNED = /매칭|맞선|주선|소개팅|만남 횟수|소개 \d|결혼정보|결혼중개|성혼|이상형|성비|스펙|커플/;
 const text = (v: unknown): string => (typeof v === "string" ? v : Array.isArray(v) ? v.map(text).join("\n") : v && typeof v === "object" ? Object.values(v as Record<string, unknown>).map(text).join("\n") : "");
+/** 화면에 글로 보이지 않는 값(사진 주소 · 사진 초점 · CSS filter · 링크)은 빼고 글만 모은다 */
+const prose = (v: unknown): string => (Array.isArray(v) ? v.map(prose).join("\n") : v && typeof v === "object" ? Object.entries(v as Record<string, unknown>).filter(([k]) => !/^(image|position|filter|href|alt)$/.test(k)).map(([, x]) => prose(x)).join("\n") : typeof v === "string" ? v : "");
 
 /** 1:1 매칭 전체 숨김일 때 화면에 나오는 공개 문서 (1:1 매칭 탭 전용 문서 · 숨긴 옛 문서 · 리드 모드에서 숨는 가격·혜택 제외) */
 const PUBLIC_DOC_IDS = ["global.brand", "global.nav", "home.gate", "home.about", "home.promise", "home.cta", "social.hero", "social.membership", "social.tiers", "home.why", "home.social", "social.formats", "home.spaces", "social.verify", "social.admission", "home.faq", "social.cta", "apply.form", "match.cta", "news.page", "partner.page"];
@@ -28,23 +30,33 @@ describe("브랜드 보이스 (2026-11-30 초안)", () => {
       expect(mentionsMatching(body), `${id} 에 1:1 매칭 언급`).toBe(false);
     }
   });
-  it("핵심 메시지 「아무나 오지 않는 곳, 그래서 편안한 곳.」이 대문 · 푸터 · 검색 설명에 들어 있다", () => {
-    expect(DOC_BY_ID.get("home.gate")!.defaults.socialTitle).toBe("아무나 오지 않는 곳,\n그래서 편안한 곳.");
-    expect(DOC_BY_ID.get("global.brand")!.defaults.footerHeadline).toBe("아무나 오지 않는 곳,\n그래서 편안한 곳.");
-    expect(String(DOC_BY_ID.get("global.brand")!.defaults.metaDescription)).toMatch(/아무나 오지 않는 곳/);
-    expect(String(SEO_DOCS.find((d) => d.id === "seo.global")!.defaults.defaultDescription)).toMatch(/아무나 오지 않는 곳/);
+  it("핵심 메시지 「취향으로 시작해, 관계로 완성되는 클럽.」(2026-11-30 사용자 결정)이 대문 · 푸터 · 검색 설명에 들어 있다", () => {
+    expect(DOC_BY_ID.get("home.gate")!.defaults.socialTitle).toBe("취향으로 시작해,\n관계로 완성되는 클럽.");
+    expect(DOC_BY_ID.get("global.brand")!.defaults.footerHeadline).toBe("취향으로 시작해,\n관계로 완성되는 클럽.");
+    expect(String(DOC_BY_ID.get("global.brand")!.defaults.metaDescription)).toMatch(/취향으로 시작해, 관계로 완성되는 클럽/);
+    expect(String(SEO_DOCS.find((d) => d.id === "seo.global")!.defaults.defaultDescription)).toMatch(/취향으로 시작해, 관계로 완성되는 클럽/);
   });
-  it("멤버십 페이지의 새 섹션 문서: 두 가지 멤버십(금액 없음) · 정기 포맷 4가지(연 77회) · 가입 절차 5단계", () => {
+  it("횟수 · 할인율 · 매수 같은 숫자(계약서 영역)는 공개 문구에 없다 (2026-11-30 사용자 결정) — 가입 기준표 · 연락처 · 주소 · 회원 자격 1년은 예외", () => {
+    const NUMBERS = /\d+\s*(회|기|매|%|석|명|시간)|연\s*\d+|\d+\s*~\s*\d+/;
+    for (const id of PUBLIC_DOC_IDS) {
+      const def = DOC_BY_ID.get(id)!;
+      const body = Object.entries(def.defaults).filter(([k]) => !SKIP_KEYS.test(k) && k !== "criteria" && !/^(image|position|filter|href|alt)$/.test(k)).map(([, v]) => prose(v)).join("\n");
+      expect(body, `${id} 에 숫자 표현`).not.toMatch(NUMBERS);
+    }
+    const llms = String(SEO_DOCS.find((d) => d.id === "seo.ai")!.defaults.llmsText);
+    expect(llms).not.toMatch(/77회|\d+\s*(회|기|매|%)/);
+  });
+  it("멤버십 페이지의 새 섹션 문서: 두 가지 멤버십(숫자 없음) · 클럽의 리듬 4가지(횟수 없음) · 가입 절차 5단계", () => {
     const tiers = DOC_BY_ID.get("social.tiers")!;
     expect(tiers.page).toBe("social");
     const tierItems = tiers.defaults.items as { name: string; features: string }[];
     expect(tierItems.map((t) => t.name)).toEqual(["라움 클래식", "라움 프리베"]);
-    expect(text(tiers.defaults)).not.toMatch(/\d[\d,]*\s*(만\s*)?원/); // 가입비는 상담 안내 — 금액 없음
+    expect(text(tiers.defaults).replace(/1년/g, "")).not.toMatch(/\d/); // 가입비 · 할인율 · 매수 모두 상담 · 계약서 안내 — 「1년」 외 숫자 없음
     const formats = DOC_BY_ID.get("social.formats")!;
     const f = formats.defaults.items as { label: string; count: string }[];
     expect(f.map((x) => x.label)).toEqual(["RAUM SOCIAL MORNING", "RAUM SOCIAL NIGHT", "RAUM SOLO", "NETWORKING PARTY"]);
-    expect(f.reduce((n, x) => n + Number(x.count), 0) + 12).toBe(77); // 47 + 8 + 6 + 4 + 카테고리 12 = 연 77회
-    expect(formats.defaults.summaryTitle).toBe("연 77회");
+    for (const x of f) expect(x.count).toBe(""); // 횟수는 쓰지 않는다
+    expect(formats.defaults.summaryTitle).toBe("");
     const adm = DOC_BY_ID.get("social.admission")!;
     expect((adm.defaults.steps as unknown[]).length).toBe(5);
     expect((DOC_BY_ID.get("home.social")!.defaults.items as unknown[]).length).toBe(6);
