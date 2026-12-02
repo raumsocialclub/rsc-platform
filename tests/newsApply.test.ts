@@ -9,7 +9,7 @@ import type { InquiryRow } from "@/components/admin/InquiryDetail";
 const db = fakeDb();
 vi.mock("@/lib/supabase/admin", () => ({
   hasServiceRoleKey: () => true,
-  createAdminClient: () => ({ ...db.client, storage: { from: () => ({ list: async () => ({ data: [], error: null }) }) } }),
+  createAdminClient: () => ({ ...db.client, storage: { from: () => ({ list: async () => ({ data: [{ name: "photo.jpg", metadata: { size: 1234 } }], error: null }) }) } }),
 }));
 
 const POSTS = [
@@ -19,7 +19,9 @@ const POSTS = [
   { id: "p4", slug: "지난-모닝", title: "10월 Raum Social Morning", published: true, apply_open: true, event_date: "2020-01-01" },
 ];
 const req = (url: string, body: unknown) => new Request(`https://test.example${url}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-const base = { name: "김라움", gender: "여성", birth: "1990.05.20", marital: "미혼", homeSido: "서울특별시", phone: "01012345678" };
+/** 2026-12-02 연 소득·자산·사진이 필수가 되어 fixture 에 함께 넣는다 */
+const base = { name: "김라움", gender: "여성", birth: "1990.05.20", marital: "미혼", homeSido: "서울특별시", income: "6000", assets: "1억 ~ 3억", phone: "01012345678" };
+const PHOTOS = ["inbox/123e4567-e89b-12d3-a456-426614174000/photo.jpg"];
 const row = (answers: Record<string, unknown>, extra: Partial<InquiryRow> = {}): InquiryRow => ({ id: "i1", name: "김라움", phone: "010-1234-5678", email: null, result_type: null, status: "pending", memo: null, created_at: "2026-11-25T01:00:00Z", answers: answers as InquiryRow["answers"], ...extra });
 
 describe("참여하기 링크·판정", () => {
@@ -103,7 +105,7 @@ describe("POST /api/match — 설문 제출에 참여 신청 기록", () => {
   beforeEach(() => { db.calls.length = 0; db.tables.posts = POSTS.map((p) => ({ ...p })); db.tables.inquiries = []; db.tables.event_applications = []; db.tables.marketing_consents = []; });
   it("event 가 있으면 저장 뒤 event_applications 한 건(source=survey)이 생기고 entrySource 는 prereg 로 채워진다", async () => {
     const { POST } = await import("@/app/api/match/route");
-    const res = await POST(req("/api/match", { answers: base, consent: true, event: "11월-라움소셜나이트" }));
+    const res = await POST(req("/api/match", { answers: base, consent: true, photos: PHOTOS, event: "11월-라움소셜나이트" }));
     expect(res.status).toBe(200);
     const inq = db.tables.inquiries[0] as { id: string; answers: Record<string, unknown> };
     expect(inq.answers.entrySource).toBe("prereg");
@@ -112,11 +114,11 @@ describe("POST /api/match — 설문 제출에 참여 신청 기록", () => {
   });
   it("참여 안 받는 글·없는 글·지난 행사는 400 — 저장 없음. event 없이는 참여 신청도 없다", async () => {
     const { POST } = await import("@/app/api/match/route");
-    expect((await POST(req("/api/match", { answers: base, consent: true, event: "공지" }))).status).toBe(400);
-    expect((await POST(req("/api/match", { answers: base, consent: true, event: "없는글" }))).status).toBe(400);
-    expect((await POST(req("/api/match", { answers: base, consent: true, event: "지난-모닝" }))).status).toBe(400);
+    expect((await POST(req("/api/match", { answers: base, consent: true, photos: PHOTOS, event: "공지" }))).status).toBe(400);
+    expect((await POST(req("/api/match", { answers: base, consent: true, photos: PHOTOS, event: "없는글" }))).status).toBe(400);
+    expect((await POST(req("/api/match", { answers: base, consent: true, photos: PHOTOS, event: "지난-모닝" }))).status).toBe(400);
     expect(db.tables.inquiries).toHaveLength(0);
-    expect((await POST(req("/api/match", { answers: base, consent: true }))).status).toBe(200);
+    expect((await POST(req("/api/match", { answers: base, consent: true, photos: PHOTOS }))).status).toBe(200);
     expect(db.tables.event_applications).toHaveLength(0);
   });
 });

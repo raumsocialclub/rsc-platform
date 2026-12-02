@@ -17,7 +17,7 @@ import { fillEvent, type PostEvent } from "@/lib/posts/apply";
 /**
  * 프로필 진단 (/match-check) — 「한 화면에 한 질문」 퍼널. 문항은 lib/match/schema.ts QUESTIONS.
  * - 선택형(single)은 고르면 잠깐 뒤 자동으로 다음 화면. 복수 선택(multi)은 「확인」, 입력형은 「다음」(Enter 로도 넘어감).
- * - 필수(이름·성별·생년월일·혼인 상태·거주 시/도·휴대폰) 외에는 「이 질문 건너뛰기」.
+ * - 필수(이름·성별·생년월일·혼인 상태·거주 시/도·연 소득·본인 자산·사진 1장 이상·휴대폰) 외에는 「이 질문 건너뛰기」. (2026-12-02 연 소득·자산·사진 필수화 → 그 세 화면엔 건너뛰기 버튼이 없다)
  * - 종교·건강 화면에는 민감정보 별도 동의(선택) 체크가 있고, 체크 없이 고르면 안내만 하고 저장하지 않는다 (서버도 sensitiveConsent 없으면 버림).
  * - 사진(최대 3장)은 고르는 즉시 /api/match/upload-url → 비공개 버킷에 직접 올리고 경로만 들고 간다. 「나중에 올릴게요」로 건너뛸 수 있다.
  * - 혼인 상태 「기혼」을 고르면 안내문이 빨갛게 바뀌고 다음으로 넘어가지 않는다(blocked). 「상담 시 확인 서류 안내」(info)는 답 없이 읽고 넘어가는 화면.
@@ -158,7 +158,7 @@ export function MatchForm({ copy, source, event }: { copy?: Partial<MatchCopy>; 
   const next = () => {
     if (blocked) { setError(q.sub ?? "지금은 진행할 수 없어요."); return; }
     if (q.required && !filled(q)) {
-      setError(q.type === "date" ? "생년월일을 YYYY.MM.DD 형식으로 입력해 주세요." : q.type === "tel" ? "휴대폰 번호는 010-1234-5678 형식으로 입력해 주세요." : "이 질문은 꼭 답해 주세요.");
+      setError(q.type === "date" ? "생년월일을 YYYY.MM.DD 형식으로 입력해 주세요." : q.type === "tel" ? "휴대폰 번호는 010-1234-5678 형식으로 입력해 주세요." : q.type === "photo" ? "사진을 1장 이상 올려 주세요." : "이 질문은 꼭 답해 주세요.");
       input.current?.focus();
       return;
     }

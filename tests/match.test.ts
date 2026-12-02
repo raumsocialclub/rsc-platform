@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeDb } from "./helpers/fakeDb";
-import { MARITAL_OPTIONS, PRIORITY_OPTIONS, QUESTIONS, REQUIRED_KEYS, SENSITIVE_KEYS, ageOf, flattenMatchAnswers, formatBirthInput, isBlockedAnswer, missingMatchRequired, parseBirth, questionTitle, sanitizeMatchAnswers } from "@/lib/match/schema";
+import { MARITAL_OPTIONS, PHOTO_REQUIRED, PRIORITY_OPTIONS, QUESTIONS, REQUIRED_KEYS, SENSITIVE_KEYS, ageOf, flattenMatchAnswers, formatBirthInput, isBlockedAnswer, missingMatchRequired, parseBirth, questionTitle, sanitizeMatchAnswers } from "@/lib/match/schema";
 import { isPhotoPath, photoPathFor, photoProblem } from "@/lib/match/photo";
 
 /** 프로필 진단(/match-check, 1:1 매칭 DB 수집): 문항 정의 · 정제 · 저장. 전부 가상 데이터 */
@@ -12,14 +12,21 @@ vi.mock("@/lib/supabase/admin", () => ({
 }));
 
 const post = (body: Record<string, unknown>) => new Request("https://test.example/api/match", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-const base = { name: "김라움", gender: "여성", birth: "1990.05.20", marital: "미혼", homeSido: "서울특별시", phone: "01012345678" };
+const base = { name: "김라움", gender: "여성", birth: "1990.05.20", marital: "미혼", homeSido: "서울특별시", income: "6000", assets: "1억 ~ 3억", phone: "01012345678" };
 const PHOTO = "inbox/123e4567-e89b-12d3-a456-426614174000/photo.jpg";
 
 describe("문항 정의", () => {
-  it("키는 겹치지 않고, 필수는 이름·성별·생년월일·혼인 상태·거주 시/도·휴대폰, 민감정보는 종교·건강, 마지막은 휴대폰", () => {
+  it("키는 겹치지 않고, 필수는 이름·성별·생년월일·혼인 상태·거주 시/도·연 소득·본인 자산·사진·휴대폰, 민감정보는 종교·건강, 마지막은 휴대폰", () => {
     const keys = QUESTIONS.map((q) => q.key);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(REQUIRED_KEYS).toEqual(["name", "gender", "birth", "marital", "homeSido", "phone"]);
+    expect(REQUIRED_KEYS).toEqual(["name", "gender", "birth", "marital", "homeSido", "income", "assets", "photo", "phone"]);
+    expect(PHOTO_REQUIRED).toBe(true);
+    // 2026-12-02: 자산·사진은 required → 화면의 「이 질문 건너뛰기」가 안 보이고 서버도 거절한다. 사진은 answers 에 없으므로 missingMatchRequired 는 사진을 보지 않는다
+    const { assets: _a, ...noAssets } = base; void _a;
+    expect(missingMatchRequired(noAssets)?.key).toBe("assets");
+    const { income: _i, ...noIncome } = base; void _i;
+    expect(missingMatchRequired(noIncome)?.key).toBe("income");
+    expect(missingMatchRequired(base)).toBeNull();
     expect(SENSITIVE_KEYS).toEqual(["religion", "health"]);
     expect(QUESTIONS[QUESTIONS.length - 1].key).toBe("phone");
     expect(QUESTIONS.find((q) => q.key === "priorities")?.exact).toBe(3);
@@ -78,11 +85,12 @@ describe("정제·평탄화", () => {
   it("필수가 비면 그 문항, 평탄화는 이름·휴대폰·사진을 빼고 순서대로(단위·만 나이 포함)", () => {
     expect(missingMatchRequired(sanitizeMatchAnswers({ name: "김", gender: "여성" }))?.key).toBe("birth");
     expect(missingMatchRequired(sanitizeMatchAnswers(base))).toBeNull();
-    const rows = flattenMatchAnswers(sanitizeMatchAnswers({ ...base, height: "165", income: "6000", source: "유튜브" }));
-    expect(rows.map((r) => r.key)).toEqual(["gender", "birth", "marital", "homeSido", "height", "income", "source"]);
+    const rows = flattenMatchAnswers(sanitizeMatchAnswers({ ...base, height: "165", source: "유튜브" }));
+    expect(rows.map((r) => r.key)).toEqual(["gender", "birth", "marital", "homeSido", "height", "income", "assets", "source"]);
     expect(rows[1].answer).toMatch(/^1990-05-20 \(만 \d+세\)$/);
     expect(rows[4].answer).toBe("165cm");
     expect(rows[5].answer).toBe("6,000만원");
+    expect(rows[6].answer).toBe("1억 ~ 3억");
   });
   it("초대코드(2026-11-20): 「알게 된 경로」 아래 덧붙는 입력칸 — 대문자·공백 제거·영문숫자하이픈만, 20자, 평탄화에 「초대코드」로 경로 뒤에 붙는다", () => {
     const q = QUESTIONS.find((x) => x.key === "source")!;
@@ -109,23 +117,29 @@ describe("정제·평탄화", () => {
 
 describe("POST /api/match", () => {
   beforeEach(() => { db.calls.length = 0; db.tables.inquiries = []; db.tables.marketing_consents = []; storageList.mockClear(); });
-  it("동의 없으면 400, 필수 없으면 400, 휴대폰 형식 틀리면 400 — 저장 없음", async () => {
+  it("동의 없으면 400, 필수 없으면 400, 휴대폰 형식 틀리면 400, 자산·사진 없으면 400 — 저장 없음", async () => {
     const { POST } = await import("@/app/api/match/route");
-    expect((await POST(post({ answers: base, consent: false }))).status).toBe(400);
-    expect((await POST(post({ answers: { ...base, marital: "" }, consent: true }))).status).toBe(400);
-    expect((await POST(post({ answers: { ...base, phone: "123" }, consent: true }))).status).toBe(400);
+    expect((await POST(post({ answers: base, consent: false, photos: [PHOTO] }))).status).toBe(400);
+    expect((await POST(post({ answers: { ...base, marital: "" }, consent: true, photos: [PHOTO] }))).status).toBe(400);
+    expect((await POST(post({ answers: { ...base, phone: "123" }, consent: true, photos: [PHOTO] }))).status).toBe(400);
+    const r1 = await POST(post({ answers: { ...base, assets: "" }, consent: true, photos: [PHOTO] }));
+    expect(r1.status).toBe(400); expect(((await r1.json()) as { message: string }).message).toContain("본인 자산");
+    const r0 = await POST(post({ answers: { ...base, income: "" }, consent: true, photos: [PHOTO] }));
+    expect(r0.status).toBe(400); expect(((await r0.json()) as { message: string }).message).toContain("연 소득");
+    const r2 = await POST(post({ answers: base, consent: true }));
+    expect(r2.status).toBe(400); expect(((await r2.json()) as { message: string }).message).toContain("사진");
     expect(db.tables.inquiries).toHaveLength(0);
   });
-  it("저장: 이름·휴대폰은 컬럼, form=match · track=matching · 직업/학력/거주지 · answers[] · 원본. 민감정보는 동의 없으면 버림, 사진 없음", async () => {
+  it("저장: 이름·휴대폰은 컬럼, form=match · track=matching · 직업/학력/거주지 · answers[] · 원본. 민감정보는 동의 없으면 버림, 사진은 answers 키가 아니라 photos 로", async () => {
     const { POST } = await import("@/app/api/match/route");
-    const res = await POST(post({ answers: { ...base, jobCategory: "전문직", education: "대학(4년제) 졸업", homeGugun: "강남구", religion: "불교", health: "없음", source: "인스타그램", priorities: ["키", "나이", "생활권과 거리"] }, consent: true, marketing: false, entryPath: "/matching", entrySource: "prereg", utm: { utm_source: "ig" } }));
+    const res = await POST(post({ answers: { ...base, jobCategory: "전문직", education: "대학(4년제) 졸업", homeGugun: "강남구", religion: "불교", health: "없음", source: "인스타그램", priorities: ["키", "나이", "생활권과 거리"] }, consent: true, marketing: false, photos: [PHOTO], entryPath: "/matching", entrySource: "prereg", utm: { utm_source: "ig" } }));
     expect(res.status).toBe(200);
     const row = db.tables.inquiries[0] as { name: string; phone: string; answers: Record<string, unknown>; utm: unknown };
     expect(row.name).toBe("김라움");
     expect(row.phone).toBe("010-1234-5678");
     expect(row.answers).toMatchObject({ form: "match", track: "matching", entryTrack: "matching", entryPath: "/matching", entrySource: "prereg", job: "전문직", education: "대학(4년제) 졸업", region: "서울특별시", district: "강남구", source: "인스타그램", marketing: false, consentVersion: expect.any(String) });
     expect(row.answers.religion).toBeUndefined();
-    expect(row.answers.photo).toBeUndefined();
+    expect(row.answers.photo).toBe(PHOTO);
     expect(row.answers.sensitiveConsentAt).toBeUndefined();
     const match = row.answers.match as Record<string, unknown>;
     expect(match.religion).toBeUndefined();
@@ -135,7 +149,7 @@ describe("POST /api/match", () => {
     expect(list.map((r) => r.key)).not.toContain("religion");
     expect(list.map((r) => r.key)).toContain("priorities");
     expect(row.utm).toEqual({ utm_source: "ig" });
-    expect(storageList).not.toHaveBeenCalled();
+    expect(storageList).toHaveBeenCalledTimes(1); // 사진 1장 확인
   });
   it("민감정보 동의 + 사진 + 마케팅 동의: 종교 저장, 사진 경로 확인 후 기록, marketing_consents 추가", async () => {
     const { POST } = await import("@/app/api/match/route");
@@ -153,7 +167,7 @@ describe("POST /api/match", () => {
   });
   it("초대코드를 적으면 answers.inviteCode 에 남고 상세 목록(answers[])에도 「초대코드」 줄이 생긴다", async () => {
     const { POST } = await import("@/app/api/match/route");
-    expect((await POST(post({ answers: { ...base, source: "지인 소개", inviteCode: "rsc-ab12-cd34" }, consent: true }))).status).toBe(200);
+    expect((await POST(post({ answers: { ...base, source: "지인 소개", inviteCode: "rsc-ab12-cd34" }, consent: true, photos: [PHOTO] }))).status).toBe(200);
     const row = db.tables.inquiries[0] as { answers: Record<string, unknown> };
     expect(row.answers.inviteCode).toBe("RSC-AB12-CD34");
     expect((row.answers.answers as { key: string; answer: string }[]).find((r) => r.key === "inviteCode")?.answer).toBe("RSC-AB12-CD34");
@@ -161,9 +175,9 @@ describe("POST /api/match", () => {
   });
   it("entrySource 는 prereg 만 받고(그 밖은 400), 없으면 answers 에 남기지 않는다", async () => {
     const { POST } = await import("@/app/api/match/route");
-    expect((await POST(post({ answers: base, consent: true, entrySource: "banner" }))).status).toBe(400);
+    expect((await POST(post({ answers: base, consent: true, photos: [PHOTO], entrySource: "banner" }))).status).toBe(400);
     expect(db.tables.inquiries).toHaveLength(0);
-    expect((await POST(post({ answers: base, consent: true }))).status).toBe(200);
+    expect((await POST(post({ answers: base, consent: true, photos: [PHOTO] }))).status).toBe(200);
     expect((db.tables.inquiries[0] as { answers: Record<string, unknown> }).answers.entrySource).toBeUndefined();
   });
   it("버킷에 없는 사진 경로·이상한 경로는 400", async () => {

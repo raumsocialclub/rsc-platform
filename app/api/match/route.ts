@@ -7,7 +7,7 @@ import { UTM_KEYS } from "@/lib/utm/client";
 import { MARKETING_CONSENT_VERSION, PRIVACY_CONSENT_VERSION } from "@/lib/legal/content";
 import { MARKETING_CHANNELS } from "@/lib/inquiries/marketing";
 import { cleanEntryPath } from "@/lib/inquiries/track";
-import { MATCH_PHOTO_COUNT, SENSITIVE_KEYS, flattenMatchAnswers, missingMatchRequired, sanitizeMatchAnswers } from "@/lib/match/schema";
+import { MATCH_PHOTO_COUNT, PHOTO_REQUIRED, SENSITIVE_KEYS, flattenMatchAnswers, missingMatchRequired, sanitizeMatchAnswers } from "@/lib/match/schema";
 import { isPhotoPath, verifyPhoto } from "@/lib/match/photo";
 import { applyState, cleanEventSlug } from "@/lib/posts/apply";
 
@@ -78,9 +78,10 @@ export async function POST(req: Request) {
   const photos: string[] = [];
   for (const p of [...body.photos, ...(body.photo ? [body.photo] : [])]) {
     if (photos.includes(p)) continue;
-    if (!isPhotoPath(p) || !(await verifyPhoto(admin, p))) return NextResponse.json({ ok: false, message: "사진이 올라가지 않았습니다. 다시 올리거나 「나중에 올릴게요」로 넘어가 주세요." }, { status: 400 });
+    if (!isPhotoPath(p) || !(await verifyPhoto(admin, p))) return NextResponse.json({ ok: false, message: "사진이 올라가지 않았습니다. 다시 올려 주세요." }, { status: 400 });
     photos.push(p);
   }
+  if (PHOTO_REQUIRED && photos.length === 0) return NextResponse.json({ ok: false, message: "사진을 1장 이상 올려 주세요." }, { status: 400 });
   const photo = photos[0] ?? null;
 
   const { name: _n, phone: _p, ...rest } = a;

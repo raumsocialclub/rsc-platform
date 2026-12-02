@@ -4,7 +4,8 @@
  * 선택지는 상담 신청(/fit-check)·상담 전 설문과 맞췄다(직업·학력·거주지역·혼인 상태·자녀·흡연·종교·만남 가능 지역·MBTI).
  *
  * 화면(components/match/MatchForm.tsx)과 서버(app/api/match/route.ts)가 이 정의를 함께 쓴다. 문항을 더하거나 빼려면 여기만 고치면 된다.
- * 값은 전부 문자열(복수 선택은 문자열 배열). 필수는 이름·성별·생년월일·혼인 상태·거주 시/도·휴대폰 뿐이고 나머지는 「이 질문 건너뛰기」로 넘어갈 수 있다.
+ * 값은 전부 문자열(복수 선택은 문자열 배열). 필수는 이름·성별·생년월일·혼인 상태·거주 시/도·연 소득·본인 자산·사진(1장 이상)·휴대폰이고 나머지는 「이 질문 건너뛰기」로 넘어갈 수 있다.
+ * 2026-12-02 사용자 요청: 연 소득·본인 자산·사진 화면의 「건너뛰기」 제거 → required. 사진은 answers 가 아니라 photos 경로로 따로 오므로 서버는 PHOTO_REQUIRED 로 장수를 본다.
  * 종교·건강(신체적 특이사항)은 개인정보 보호법 제23조 민감정보 — 그 화면의 별도 동의(선택)에 체크한 경우에만 서버가 저장한다.
  * 사진(최대 3장)은 비공개 버킷 match-photos 에 먼저 올리고 경로만 답과 함께 보낸다 (lib/match/photo.ts).
  * 2026-11-18 사용자 수정: 혼인 상태 미혼·돌싱·기혼(기혼은 진행 불가), 거주지 안내 문구 삭제, 「활동 가능한 지역」 + 시/군/구, 부모님 자산·중요 요소 상세 삭제,
@@ -94,8 +95,8 @@ export const QUESTIONS: Question[] = [
   { key: "jobCategory", type: "single", title: "직업 분야를 선택해주세요.", options: [...JOB_OPTIONS], layout: "grid2", label: "직업" },
   { key: "jobDetail", type: "text", title: "직업이 어떻게 되시나요?", sub: "예) 간호사, 변호사, 마케터", placeholder: "예) 간호사", max: 60, label: "직업 상세" },
   { key: "employment", type: "single", title: "고용형태가 어떻게 되세요?", options: EMPLOYMENT_OPTIONS, label: "고용형태" },
-  { key: "income", type: "number", title: "연 소득을 숫자로 적어주세요.", sub: "예) 5000 (단위 만원, 세전)", placeholder: "예) 5000", unit: "만원", label: "연 소득(만원)" },
-  { key: "assets", type: "single", title: "본인이 보유한 총 자산 규모를 선택해주세요.", sub: "부채를 제외한 유동자산(현금·예금·주식) + 부동산·차량 등", options: ASSET_OPTIONS, label: "본인 자산" },
+  { key: "income", type: "number", title: "연 소득을 숫자로 적어주세요.", sub: "예) 5000 (단위 만원, 세전)", placeholder: "예) 5000", unit: "만원", required: true, label: "연 소득(만원)" },
+  { key: "assets", type: "single", title: "본인이 보유한 총 자산 규모를 선택해주세요.", sub: "부채를 제외한 유동자산(현금·예금·주식) + 부동산·차량 등", options: ASSET_OPTIONS, required: true, label: "본인 자산" },
   { key: "look", type: "single", title: "본인이 생각하는 본인의 외모 점수를 알려주세요.", options: LOOK_OPTIONS, label: "외모 자기평가" },
   { key: "mbti", type: "single", title: "MBTI를 아신다면 알려주세요.", options: MBTI, layout: "grid4", label: "MBTI" },
   { key: "smoking", type: "single", title: "흡연을 하시나요?", options: ["비흡연", "흡연", "금연 중"], label: "흡연" },
@@ -104,13 +105,15 @@ export const QUESTIONS: Question[] = [
   { key: "health", type: "textarea", title: "신체적 특이사항이 있으시면 알려주세요.", sub: "질병이나 장애 여부 등 · 건강 정보는 민감정보라 아래 별도 동의에 체크한 경우에만 저장돼요.", placeholder: "없으시면 건너뛰어도 돼요.", max: 500, sensitive: true, label: "신체적 특이사항" },
   { key: "priorities", type: "multi", title: "싱글 멤버와의 만남에서 중요하게 생각하는 항목 3가지를 선택해주세요.", sub: "우선순위를 선택해주세요. (정확히 3개 · 누른 순서가 우선순위예요)", options: PRIORITY_OPTIONS, optionDesc: PRIORITY_DESC, layout: "list", exact: 3, label: "중요하게 생각하는 항목 3가지" },
   { key: "source", type: "single", title: "라움소셜클럽을 알게 된 경로는?", options: SOURCE_OPTIONS, label: "알게 된 경로", extra: INVITE_CODE_EXTRA },
-  { key: "photo", type: "photo", title: "{name} 님의 사진을 올려주세요.", sub: "얼굴이 잘 나온 사진 3장을 올려주세요. (마스크 X, 측면 X). 상담 시 추가 사진을 별도로 요청드릴 수 있습니다.", max: MATCH_PHOTO_COUNT, label: "사진" },
+  { key: "photo", type: "photo", title: "{name} 님의 사진을 올려주세요.", sub: "얼굴이 잘 나온 사진 3장을 올려주세요. 최소 1장은 꼭 필요해요. (마스크 X, 측면 X). 상담 시 추가 사진을 별도로 요청드릴 수 있습니다.", max: MATCH_PHOTO_COUNT, required: true, label: "사진" },
   { key: "docs", type: "info", title: "상담 시 확인 서류 안내", body: "라움소셜클럽은 멤버들이 서로를 신뢰하며 만날 수 있도록, 상담 과정에서 필요한 정보를 확인합니다. 확인이 필요한 항목에 따라 아래 서류의 제출을 요청드릴 수 있습니다.\n제출이 필요한 경우, 해당 서류와 제출 방법을 상담 시 개별적으로 안내드립니다.", table: DOCS_TABLE, label: "확인 서류 안내" },
   { key: "phone", type: "tel", title: "마지막으로, 연락받을 휴대폰 번호를 알려주세요.", sub: "담당 매니저가 이 번호로 연락드려요. 입력한 내용은 지금까지 전송되지 않았고, 아래 동의 후 제출할 때 한 번에 보내져요.", placeholder: "010-0000-0000", required: true, label: "휴대폰 번호" },
 ];
 
 export const QUESTION_BY_KEY: Record<string, Question> = Object.fromEntries(QUESTIONS.map((q) => [q.key, q]));
 export const REQUIRED_KEYS = QUESTIONS.filter((q) => q.required).map((q) => q.key);
+/** 사진 화면이 필수인지 — 사진은 answers 가 아니라 photos 경로 배열로 오므로 서버가 장수(1장 이상)로 따로 확인한다 */
+export const PHOTO_REQUIRED = QUESTIONS.some((q) => q.type === "photo" && q.required);
 export const SENSITIVE_KEYS = QUESTIONS.filter((q) => q.sensitive).map((q) => q.key);
 /** 이름·휴대폰·사진은 별도 컬럼/필드라 평탄화에서 뺀다 */
 const SEPARATE = new Set(["name", "phone", "photo", "docs"]);
@@ -208,9 +211,10 @@ export function sanitizeMatchAnswers(input: unknown): MatchAnswers {
   return out;
 }
 
-/** 필수 문항 중 비어 있는 첫 문항 */
+/** 필수 문항 중 비어 있는 첫 문항 (사진은 answers 에 없으므로 여기서 보지 않는다 → PHOTO_REQUIRED + photos 길이) */
 export function missingMatchRequired(answers: MatchAnswers): Question | null {
   for (const key of REQUIRED_KEYS) {
+    if (QUESTION_BY_KEY[key].type === "photo") continue;
     const v = answers[key];
     if (Array.isArray(v) ? v.length === 0 : !String(v ?? "").trim()) return QUESTION_BY_KEY[key];
     if (isBlockedAnswer(QUESTION_BY_KEY[key], v)) return QUESTION_BY_KEY[key];

@@ -725,7 +725,7 @@ export const DOCS: DocDef[] = [
     description: "한 화면에 한 질문씩 묻는 프로필 진단의 공통 문구. 질문과 선택지 자체는 코드(lib/match/schema.ts)에서 관리합니다. 동의 문구는 개인정보처리방침과 내용이 맞아야 합니다.",
     fields: [
       t("title", "화면 이름(완료 화면 등 공통)"), t("closeLabel", "오른쪽 위 닫기 문구"), t("prevLabel", "이전 버튼"), t("nextLabel", "다음 버튼"), t("confirmLabel", "복수 선택 확인 버튼"), t("skipLabel", "건너뛰기 문구"), t("enterHint", "입력칸 아래 Enter 안내(데스크톱)"),
-      t("photoPick", "사진 선택 버튼"), t("photoAdd", "사진 추가 버튼(1장 이상 올린 뒤)"), t("photoChange", "사진 삭제 버튼"), t("photoLater", "사진 건너뛰기 문구"), ta("photoNote", "사진 화면 아래 안내(비우면 없음)", "hard"), t("photoRule", "사진 형식·용량 안내"),
+      t("photoPick", "사진 선택 버튼"), t("photoAdd", "사진 추가 버튼(1장 이상 올린 뒤)"), t("photoChange", "사진 삭제 버튼"), t("photoLater", "사진 건너뛰기 문구(사진이 필수가 되어 지금은 화면에 안 보임)"), ta("photoNote", "사진 화면 아래 안내(비우면 없음)", "hard"), t("photoRule", "사진 형식·용량 안내"),
       t("consentTitle", "개인정보 동의 체크 문구"), ta("consentCollect", "동의: 수집 항목"), ta("consentPurpose", "동의: 이용 목적"), t("consentRetention", "동의: 보관 기간"), t("consentRefuse", "동의: 거부 시"), ta("consentMore", "동의 아래 안내", undefined, "{privacy} 자리에 개인정보처리방침 링크, {terms} 자리에 이용약관 링크가 들어갑니다"),
       t("sensitiveTitle", "민감정보 동의 체크 문구"), ta("sensitiveItems", "민감정보: 수집 항목"), t("sensitivePurpose", "민감정보: 이용 목적"), t("sensitiveRetention", "민감정보: 보관 기간"), ta("sensitiveRefuse", "민감정보: 거부 시"),
       t("marketingTitle", "마케팅 수신 동의 체크 문구"), ta("marketingPurpose", "마케팅 목적"), t("marketingMethod", "마케팅 수신 방법"), ta("marketingItems", "마케팅 이용 항목"), ta("marketingRetention", "마케팅 보유·이용 기간"), ta("marketingNote", "마케팅 안내 아래 설명"),
