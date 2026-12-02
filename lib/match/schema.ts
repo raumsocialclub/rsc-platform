@@ -51,7 +51,8 @@ export const normalizeInviteCode = (s: string) => s.toUpperCase().replace(/\s+/g
 export const INVITE_CODE_EXTRA: NonNullable<Question["extra"]> = { key: "inviteCode", label: "초대코드", title: "초대코드가 있다면 입력해주세요.", placeholder: "예) RSC-AB12-CD34", max: 20, normalize: normalizeInviteCode };
 
 export const EMPLOYMENT_OPTIONS = ["정규직", "계약직", "개인사업자 (대표)", "법인사업자 (대표)", "프리랜서", "가업승계", "위촉직", "기타"];
-export const ASSET_OPTIONS = ["5천만원 미만", "5천만원 ~ 1억", "1억 ~ 3억", "3억 ~ 5억", "5억 ~ 10억", "10억 ~ 30억", "30억 이상", "답하고 싶지 않음"];
+/** 2026-12-02 자산이 필수가 되면서 「답하고 싶지 않음」 선택지 제거 (사용자 요청) */
+export const ASSET_OPTIONS = ["5천만원 미만", "5천만원 ~ 1억", "1억 ~ 3억", "3억 ~ 5억", "5억 ~ 10억", "10억 ~ 30억", "30억 이상"];
 export const LOOK_OPTIONS = ["매우 매력적", "매력적", "약간 매력적", "호감형", "평범함", "약간 평균 이하"];
 /** 싱글 멤버와의 만남에서 중요하게 생각하는 항목 (2026-11-18 사용자 확정 14개, 버튼 문구 → 설명) */
 export const PRIORITY_DESC: Record<string, string> = {

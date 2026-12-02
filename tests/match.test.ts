@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeDb } from "./helpers/fakeDb";
-import { MARITAL_OPTIONS, PHOTO_REQUIRED, PRIORITY_OPTIONS, QUESTIONS, REQUIRED_KEYS, SENSITIVE_KEYS, ageOf, flattenMatchAnswers, formatBirthInput, isBlockedAnswer, missingMatchRequired, parseBirth, questionTitle, sanitizeMatchAnswers } from "@/lib/match/schema";
+import { ASSET_OPTIONS, MARITAL_OPTIONS, PHOTO_REQUIRED, PRIORITY_OPTIONS, QUESTIONS, REQUIRED_KEYS, SENSITIVE_KEYS, ageOf, flattenMatchAnswers, formatBirthInput, isBlockedAnswer, missingMatchRequired, parseBirth, questionTitle, sanitizeMatchAnswers } from "@/lib/match/schema";
 import { isPhotoPath, photoPathFor, photoProblem } from "@/lib/match/photo";
 
 /** 프로필 진단(/match-check, 1:1 매칭 DB 수집): 문항 정의 · 정제 · 저장. 전부 가상 데이터 */
@@ -21,6 +21,8 @@ describe("문항 정의", () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(REQUIRED_KEYS).toEqual(["name", "gender", "birth", "marital", "homeSido", "income", "assets", "photo", "phone"]);
     expect(PHOTO_REQUIRED).toBe(true);
+    expect(ASSET_OPTIONS).not.toContain("답하고 싶지 않음"); // 2026-12-02 필수화와 함께 제거 — 서버도 선택지 밖 값은 버린다
+    expect(sanitizeMatchAnswers({ assets: "답하고 싶지 않음" }).assets).toBeUndefined();
     // 2026-12-02: 자산·사진은 required → 화면의 「이 질문 건너뛰기」가 안 보이고 서버도 거절한다. 사진은 answers 에 없으므로 missingMatchRequired 는 사진을 보지 않는다
     const { assets: _a, ...noAssets } = base; void _a;
     expect(missingMatchRequired(noAssets)?.key).toBe("assets");
