@@ -189,6 +189,12 @@
 - [x] 운영 배포 (2026-11-25, 4704784 · dpl_5i3nqEWv2ajzqZ6PAXDX83P982da) — /news 카드 「프로그램 일정」+행사 일자/Coming soon·참여하기, 상세 참여하기, /match-check?event= 첫 화면, 홈·어드민 진입 200 확인
 - [ ] 후속 후보: 참석 확정 문자/알림톡 자동 안내(유료 발송), 행사 정원·마감 인원, 휴대폰 본인확인(인증번호) 후 빠른 신청, 대시보드 「참여 신청」 카드.
 
+## M30. 검색엔진 등록 — 구글 서치콘솔 · 네이버 서치어드바이저 소유 확인, 운영 사이트 주소를 실도메인으로 (사용자 요청, 2026-12-07)
+- [x] 소유 확인 코드는 코드 수정 없이 어드민 `/admin/seo` 「검색엔진 소유 확인」(`seo.verify`)에 content 값만 저장(사용자). 네이버는 처음에 `<meta …>` 태그 전체를 넣어 「메타태그를 찾을 수 없습니다」 → 값만 넣도록 안내해 해결. 운영 홈 `<head>` 에 `google-site-verification` · `naver-site-verification` 두 태그 확인.
+- [x] Vercel 운영 환경변수 `NEXT_PUBLIC_SITE_URL` 을 `https://rsc-platform.vercel.app` → `https://www.raumsocialclub.co.kr` 로 변경(사용자 「변경하고 배포해」). 이 값이 sitemap.xml 의 모든 `<loc>`, robots.txt 의 `Host:` · `Sitemap:`, canonical · og:url 에 쓰이므로 옛 값 그대로면 네이버 사이트맵 제출이 「다른 사이트 주소」로 거부되고 구글은 vercel.app 을 대표 주소로 읽음. Preview(staging) 값은 그대로.
+- [x] 운영 배포 (2026-12-07, e73026b · dpl_6bmeMsCVqsseSNuM3vbnpGUphpXt, 코드 변경 없음 · 환경변수 반영용). 확인: robots.txt `User-Agent: *` `Allow: /` + `Host: https://www.raumsocialclub.co.kr` + `Sitemap: https://www.raumsocialclub.co.kr/sitemap.xml`(검색 노출 스위치는 이미 켜져 있음, 리드 모드 · 1:1 매칭 숨김으로 /pricing · /refund · /matching 은 Disallow), sitemap.xml 13건 모두 www 주소(공개 페이지 9 + 발행 소식 4), 홈 canonical · og:url `https://www.raumsocialclub.co.kr`.
+- 사용자가 할 일: 구글 서치콘솔 Sitemaps 에 `sitemap.xml` 제출 · 네이버 「요청 → 사이트맵 제출」에 `https://www.raumsocialclub.co.kr/sitemap.xml`, 「검증 → robots.txt 검증」 확인(차단으로 나오면 「robots.txt 수집요청」 한 번).
+
 ## M29. 프로필 진단 설문(/match-check) — 연 소득·본인 자산·사진 필수화, 「이 질문 건너뛰기」 제거 (사용자 요청, 2026-12-02)
 - [x] `lib/match/schema.ts`: `income`(연 소득)·`assets`(본인 자산)·`photo`(사진, 최소 1장) 에 `required: true` → 화면(`components/match/MatchForm.tsx`)은 required 문항에 건너뛰기 버튼을 그리지 않으므로 세 화면에서 「이 질문 건너뛰기」·「나중에 올릴게요」가 사라지고 제목에 「*」. 사진 안내문에 「최소 1장은 꼭 필요해요.」 추가, 사진 없이 「다음」은 비활성 + 안내 「사진을 1장 이상 올려 주세요.」
 - [x] 서버 `app/api/match/route.ts`: 연 소득·자산이 비면 400(「…을(를) 입력해 주세요.」), 사진은 answers 가 아니라 photos 배열로 오므로 `PHOTO_REQUIRED` 로 장수 확인(0장이면 400 「사진을 1장 이상 올려 주세요.」). 사진 오류 문구에서 「나중에 올릴게요」 언급 제거. `missingMatchRequired` 는 사진 문항을 건너뜀.
