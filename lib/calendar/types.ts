@@ -25,7 +25,22 @@ export type CalendarEvent = {
   created_by: string | null;
   created_at: string;
   updated_at: string;
+  /** 소식 글의 행사 일자에서 자동으로 만든 항목(읽기 전용). href 는 글 편집 화면 */
+  source?: "post";
+  href?: string;
 };
+
+/** 자동 항목(소식 글 행사)인지 — 캘린더에서 수정·삭제할 수 없고 글 편집으로 보낸다 */
+export function isReadonlyEvent(e: Pick<CalendarEvent, "source">): boolean {
+  return e.source === "post";
+}
+
+/** 상담 신청·가입 신청 상세의 「상담 일정 잡기」 링크: 캘린더를 열면서 등록 창을 미리 채운다 (이름만, 전화번호는 넣지 않는다) */
+export function consultLink(name: string | null | undefined, inquiryId: string, kind: "inquiry" | "join" = "inquiry"): string {
+  const who = (name ?? "").trim();
+  const q = new URLSearchParams({ new: "consult", title: who ? `${who} 님 상담` : "상담", memo: `${kind === "join" ? "가입 신청" : "상담 신청"} 보기: /admin/${kind === "join" ? "join/" + inquiryId : "inquiries?id=" + inquiryId}` });
+  return `/admin/calendar?${q.toString()}`;
+}
 
 /** 담당자 선택지 (관리자 목록) */
 export type Teammate = { id: string; name: string; role: "admin" | "owner" };

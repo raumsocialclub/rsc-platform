@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, FIELD, PageTitle } from "./ui";
 import { DOW_KO, defaultTimes, dowOf, eventTimeLabel, fmtDateKo, groupByDay, monthGrid, monthRange, shiftMonth, weekOf, addDays, ymOf, type YM } from "@/lib/calendar/grid";
-import { CALENDAR_KINDS, CALENDAR_KIND_META, type CalendarEvent, type CalendarForm, type CalendarKind, type Teammate } from "@/lib/calendar/types";
+import { CALENDAR_KINDS, CALENDAR_KIND_META, isReadonlyEvent, type CalendarEvent, type CalendarForm, type CalendarKind, type Teammate } from "@/lib/calendar/types";
 import { fromKstIso } from "@/lib/programs/format";
 
 type View = "month" | "week";
 type Modal = { mode: "create"; form: CalendarForm } | { mode: "edit"; id: string; form: CalendarForm };
-type Props = { initialEvents: CalendarEvent[]; initialRange: { from: string; to: string }; teammates: Teammate[]; meId: string; today: string };
+type Props = { initialEvents: CalendarEvent[]; initialRange: { from: string; to: string }; teammates: Teammate[]; meId: string; today: string; isOwner: boolean; feedUrl: string | null; initialDraft?: Partial<CalendarForm> | null };
 
 const LABEL = "grid gap-[6px] text-[13px] text-labelAlt";
 const MUTED = "text-[rgba(55,56,60,.61)]";
@@ -27,18 +27,20 @@ function toForm(e: CalendarEvent): CalendarForm {
  * 팀 캘린더 화면 (M31): 월/주 보기 · 종류·담당자 필터 · 날짜를 누르면 그 날 일정 목록 · 일정 등록/수정/삭제 모달.
  * 데이터는 보이는 기간만 /api/admin/calendar 로 읽고, 저장 뒤 같은 기간을 다시 읽는다.
  */
-export function CalendarView({ initialEvents, initialRange, teammates, meId, today }: Props) {
+export function CalendarView({ initialEvents, initialRange, teammates, meId, today, isOwner, feedUrl, initialDraft = null }: Props) {
   const [view, setView] = useState<View>("month");
-  const [cursor, setCursor] = useState(today);          // 기준 날짜 (월 보기는 이 날의 달, 주 보기는 이 날의 주)
-  const [selected, setSelected] = useState(today);      // 아래 패널에 보여줄 날
+  const [cursor, setCursor] = useState(initialDraft?.date ?? today);          // 기준 날짜 (월 보기는 이 날의 달, 주 보기는 이 날의 주)
+  const [selected, setSelected] = useState(initialDraft?.date ?? today);      // 아래 패널에 보여줄 날
   const [events, setEvents] = useState<CalendarEvent[]>(initialEvents);
   const [loadedRange, setLoadedRange] = useState(initialRange);
   const [loading, setLoading] = useState(false);
   const [kinds, setKinds] = useState<Set<CalendarKind>>(new Set(CALENDAR_KINDS));
   const [who, setWho] = useState("");                   // "" 전체 · 담당자 id · "none" 담당자 없음
-  const [modal, setModal] = useState<Modal | null>(null);
+  // 「상담 일정 잡기」 링크로 들어오면 등록 창을 바로 연다 (이름 · 메모만 미리 채움)
+  const [modal, setModal] = useState<Modal | null>(() => (initialDraft ? { mode: "create", form: { ...emptyForm(initialDraft.date ?? today, meId), ...initialDraft } } : null));
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [feed, setFeed] = useState<{ open: boolean; url: string | null; busy: boolean; copied: boolean; err: string | null }>({ open: false, url: feedUrl, busy: false, copied: false, err: null });
 
   const ym: YM = ymOf(cursor);
   const days = useMemo(() => (view === "month" ? monthGrid(ym) : weekOf(cursor)), [view, ym.y, ym.m, cursor]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -79,7 +81,26 @@ export function CalendarView({ initialEvents, initialRange, teammates, meId, tod
   const changeView = (v: View) => { setView(v); ensureLoaded(v, cursor); };
   const toggleKind = (k: CalendarKind) => setKinds((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const openCreate = (date = selected) => { setErr(null); setModal({ mode: "create", form: emptyForm(date, meId) }); };
-  const openEdit = (e: CalendarEvent) => { setErr(null); setModal({ mode: "edit", id: e.id, form: toForm(e) }); };
+  const openEdit = (e: CalendarEvent) => {
+    if (isReadonlyEvent(e)) { if (e.href) window.location.href = e.href; return; } // 소식 글 행사는 글 편집으로
+    setErr(null); setModal({ mode: "edit", id: e.id, form: toForm(e) });
+  };
+  const rotateFeed = async () => {
+    if (feed.url && !confirm("구독 링크를 새로 만들면 지금 쓰는 링크는 바로 막히고, 팀원 모두 구글 캘린더에 새 링크로 다시 등록해야 합니다. 계속할까요?")) return;
+    setFeed((f) => ({ ...f, busy: true, err: null }));
+    try {
+      const res = await fetch("/api/admin/calendar/feed", { method: "POST" });
+      const j = (await res.json().catch(() => null)) as { ok?: boolean; url?: string; message?: string } | null;
+      if (!j?.ok || !j.url) throw new Error(j?.message ?? "링크를 만들지 못했습니다.");
+      setFeed((f) => ({ ...f, url: j.url!, busy: false, copied: false }));
+    } catch (e) {
+      setFeed((f) => ({ ...f, busy: false, err: e instanceof Error ? e.message : "링크를 만들지 못했습니다." }));
+    }
+  };
+  const copyFeed = async () => {
+    if (!feed.url) return;
+    try { await navigator.clipboard.writeText(feed.url); setFeed((f) => ({ ...f, copied: true })); } catch { setFeed((f) => ({ ...f, err: "복사하지 못했습니다. 주소를 직접 선택해 복사해 주세요." })); }
+  };
 
   const save = async () => {
     if (!modal) return;
@@ -121,9 +142,12 @@ export function CalendarView({ initialEvents, initialRange, teammates, meId, tod
   return (
     <>
       <PageTitle overline="TEAM CALENDAR" title="팀 캘린더" aside={<span className={`text-[16px] ${MUTED}`}>{view === "month" ? "이번 달" : "이번 주"} {monthCount}건</span>}>
-        <button type="button" onClick={() => openCreate()} className={BTN_PRIMARY}>+ 일정 등록</button>
+        <div className="flex gap-[8px]">
+          <button type="button" onClick={() => setFeed((f) => ({ ...f, open: true, err: null, copied: false }))} className={BTN_SECONDARY}>구글 캘린더 구독</button>
+          <button type="button" onClick={() => openCreate()} className={BTN_PRIMARY}>+ 일정 등록</button>
+        </div>
       </PageTitle>
-      <div className={`text-[13px] ${MUTED} mb-[12px]`}>팀원 모두가 같은 달력을 봅니다. 날짜를 누르면 아래에 그 날 일정이 보이고, 일정을 누르면 수정할 수 있습니다. 고객 상담 일정에는 전화번호 같은 개인정보 대신 이름만 적어 주세요.</div>
+      <div className={`text-[13px] ${MUTED} mb-[12px]`}>팀원 모두가 같은 달력을 봅니다. 날짜를 누르면 아래에 그 날 일정이 보이고, 일정을 누르면 수정할 수 있습니다. 소식 게시판에 행사 일자를 적은 글은 「행사」로 자동 표시되며(누르면 글 편집으로 이동), 고객 상담 일정에는 전화번호 같은 개인정보 대신 이름만 적어 주세요.</div>
 
       <div className={`${CARD} p-[14px] mb-[16px] flex flex-wrap items-center gap-[10px]`}>
         <div className="flex items-center gap-[6px]">
@@ -183,7 +207,7 @@ export function CalendarView({ initialEvents, initialRange, teammates, meId, tod
                         {view === "month" && <span className="sm:hidden inline-block w-[6px] h-[6px] rounded-full align-middle" style={{ background: m.dot }} />}
                         <span className={view === "month" ? "hidden sm:inline" : ""}>
                           {!e.all_day && <span className="font-semibold mr-[4px]">{eventTimeLabel(e).slice(0, 5)}</span>}
-                          <span className="font-medium">{e.title}</span>
+                          <span className="font-medium">{isReadonlyEvent(e) ? "📰 " : ""}{e.title}</span>
                         </span>
                         {view === "week" && e.assignee_id && <span className="block text-[10px] opacity-80">{nameOf[e.assignee_id] ?? "담당자"}</span>}
                       </button>
@@ -218,7 +242,7 @@ export function CalendarView({ initialEvents, initialRange, teammates, meId, tod
                         <b className="text-[14px] text-label">{e.title}</b>
                       </div>
                       <div className={`text-[12px] ${MUTED} mt-[4px]`}>
-                        담당 {e.assignee_id ? nameOf[e.assignee_id] ?? "탈퇴한 관리자" : "없음"}{e.location ? ` · ${e.location}` : ""}
+                        {isReadonlyEvent(e) ? "소식 게시판의 행사 일자 · 누르면 글 편집으로 이동" : `담당 ${e.assignee_id ? nameOf[e.assignee_id] ?? "탈퇴한 관리자" : "없음"}${e.location ? ` · ${e.location}` : ""}`}
                       </div>
                       {e.memo && <div className="text-[13px] text-labelNeutral mt-[6px] whitespace-pre-wrap">{e.memo}</div>}
                     </div>
@@ -229,6 +253,37 @@ export function CalendarView({ initialEvents, initialRange, teammates, meId, tod
           </ul>
         )}
       </div>
+
+      {feed.open && (
+        <div className="fixed inset-0 z-50 bg-[rgba(23,23,25,.45)] flex items-end md:items-center justify-center p-0 md:p-[20px]" onClick={() => setFeed((f) => ({ ...f, open: false }))}>
+          <div role="dialog" aria-modal="true" aria-label="구글 캘린더 구독" onClick={(e) => e.stopPropagation()} className="bg-white w-full md:max-w-[560px] rounded-t-ds md:rounded-ds p-[22px] grid gap-[14px]">
+            <div className="flex items-center justify-between"><b className="text-[16px] text-label">구글 캘린더에서 구독하기</b><button type="button" onClick={() => setFeed((f) => ({ ...f, open: false }))} className={`bg-transparent border-0 p-0 text-[13px] ${MUTED} cursor-pointer hover:text-label`}>닫기</button></div>
+            <p className={`m-0 text-[13px] leading-[1.7] ${MUTED}`}>아래 주소를 구글 캘린더에 등록하면 팀 캘린더의 일정이 각자의 구글 캘린더에도 보입니다(한 시간 안에 갱신, 읽기 전용). 이 주소를 아는 사람은 로그인 없이 일정 제목을 볼 수 있으니 팀원 외에는 공유하지 마세요.</p>
+            {feed.url ? (
+              <>
+                <div className="flex gap-[8px]">
+                  <input readOnly value={feed.url} onFocus={(e) => e.currentTarget.select()} className={`${FIELD} font-mono text-[12px]`} aria-label="구독 주소" />
+                  <button type="button" onClick={copyFeed} className={`${BTN_SECONDARY} flex-none`}>{feed.copied ? "복사됨" : "복사"}</button>
+                </div>
+                <ol className={`m-0 pl-[18px] text-[13px] leading-[1.8] ${MUTED}`}>
+                  <li>컴퓨터에서 구글 캘린더를 열고 왼쪽 「다른 캘린더」 옆 「+」를 누릅니다.</li>
+                  <li>「URL로 추가」를 고르고 위 주소를 붙여 넣은 뒤 「캘린더 추가」를 누릅니다.</li>
+                  <li>휴대폰 구글 캘린더 앱에도 같은 계정이면 자동으로 보입니다. 아이폰 기본 캘린더는 설정 → 캘린더 → 계정 추가 → 기타 → 구독 캘린더 추가에 같은 주소를 넣습니다.</li>
+                </ol>
+              </>
+            ) : (
+              <div className={`text-[13px] ${MUTED}`}>아직 구독 주소가 없습니다. {isOwner ? "아래 버튼으로 만들 수 있습니다." : "주관리자가 만들면 여기에 표시됩니다."}</div>
+            )}
+            {feed.err && <div className="text-[13px] text-negativeFg">{feed.err}</div>}
+            {isOwner && (
+              <div className="flex items-center justify-between gap-[8px] flex-wrap border-t border-lineAlt pt-[12px]">
+                <span className={`text-[12px] ${MUTED}`}>{feed.url ? "링크가 외부에 알려졌다면 새로 만들어 옛 링크를 막으세요." : "주관리자만 만들 수 있습니다."}</span>
+                <button type="button" onClick={rotateFeed} disabled={feed.busy} className={BTN_SECONDARY}>{feed.busy ? "만드는 중…" : feed.url ? "새 링크로 바꾸기" : "구독 링크 만들기"}</button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {modal && (
         <EventModal modal={modal} teammates={teammates} meId={meId} busy={busy} err={err}

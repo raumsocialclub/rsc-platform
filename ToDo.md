@@ -190,12 +190,18 @@
 - [ ] 후속 후보: 참석 확정 문자/알림톡 자동 안내(유료 발송), 행사 정원·마감 인원, 휴대폰 본인확인(인증번호) 후 빠른 신청, 대시보드 「참여 신청」 카드.
 
 ## M31. 팀 캘린더 — /admin/calendar, 미팅 · 고객 상담 · 내부 행사 일정을 팀원 모두가 한 화면에서 (사용자 요청, 2026-12-08)
-- [x] DB `calendar_events`(kind meeting/consult/event · title · starts_at/ends_at · all_day · assignee_id → members · location · memo · created_by · updated_at 트리거 · `ends_at >= starts_at` 체크 · 관리자 RLS). `SCHEMA.sql` 반영. 운영 DB 마이그레이션 `team_calendar_events` 는 MCP 확인 대기(사용자 승인 필요) — 적용 전에는 스테이징·운영의 /admin/calendar 가 빈 달력으로 뜨고 저장이 실패함.
+- [x] DB `calendar_events`(kind meeting/consult/event · title · starts_at/ends_at · all_day · assignee_id → members · location · memo · created_by · updated_at 트리거 · `ends_at >= starts_at` 체크 · 관리자 RLS). `SCHEMA.sql` 반영. 운영 DB 마이그레이션 `team_calendar_events` 적용 완료(2026-12-08, 사용자 승인).
 - [x] `lib/calendar/`: types(종류별 라벨·색) · schema(zod — 시간 일정은 시작·종료 시간 필수, 종일은 시작일 00:00~종료일 23:59:59 KST, 종료 < 시작 거부, 조회 기간 3개월 한도) · grid(일요일 시작 6주 격자 · 주 · KST 날짜별 묶기 · 시간 표시) · queries(기간에 걸치는 일정 · 활동 중인 관리자 = 담당자 선택지).
 - [x] API `GET/POST /api/admin/calendar`, `PUT/DELETE /api/admin/calendar/[id]` — requireAdmin · 담당자는 활동 중인 관리자만(일반 회원 id 는 400) · admin_logs `calendar.create/update/delete`. 팀 공용 달력이라 다른 관리자가 만든 일정도 누구나 수정·삭제 가능.
 - [x] 화면 `components/admin/CalendarView.tsx` + `app/admin/calendar/page.tsx`, 사이드바 「팀 캘린더」(대시보드 다음): 월/주 보기 · 이전/오늘/다음 · 종류 칩 필터 · 담당자 필터(나 표시) · 날짜 클릭 → 아래 그 날 일정 목록(시간 · 종류 · 담당 · 장소 · 메모) · 더블클릭 또는 「+ 이 날에 일정 추가」 → 등록 모달(종류 · 제목 · 종일 · 시작/종료 일시 · 담당자 기본 = 나 · 장소 · 메모) · 일정 클릭 → 수정/삭제 모달. 좁은 화면은 월 격자에 점만. 고객 개인정보는 이름만 적도록 안내 문구.
 - [x] 테스트 `tests/calendar.test.ts`(14: 검증 · 달력 계산 · API 권한/CRUD/담당자 제한/기간 조회), fakeDb 에 gt/lte 추가 — 총 317 통과. tsc · eslint 통과. 로컬 목 백엔드 + Playwright: 데스크톱 월/주/등록 모달/수정 모달, 모바일 월 보기 스크린샷 확인, 콘솔 오류 0.
-- 다음 후보(사용자 결정): 상담 신청(/admin/inquiries)에서 바로 「상담 일정 잡기」 버튼 · 대시보드에 「오늘 일정」 카드 · 소식 글(행사)의 행사 일자를 캘린더에 자동 표시 · 구글 캘린더 내보내기(.ics).
+- [x] 2차 (2026-12-08, 사용자 「다음에 붙일 수 있는 것까지 모두 적용」):
+  - 「상담 일정 잡기」: 상담 신청 상세(`InquiryDetail`) · 가입 신청 프로필 카드(`JoinProfileCard`)에 버튼 → `/admin/calendar?new=consult&title=<이름> 님 상담&memo=상담 신청 보기: /admin/inquiries?id=…` (`lib/calendar/types.ts consultLink`, `lib/calendar/draft.ts draftFromSearch`). 전화번호는 넘기지 않는다. 캘린더가 열리면서 등록 창이 미리 채워짐.
+  - 대시보드 「오늘 일정」 카드(`DashboardView today` prop): KPI 아래, 시간 · 종류 · 제목 · 담당 · 장소, 「팀 캘린더 →」.
+  - 소식 글 행사 자동 표시: `queryPostEvents` — 발행된 글의 `event_date` 를 `post:<id>` · 종일 · `source: "post"` · `href: /admin/posts/<id>` 읽기 전용 「행사」로 합쳐 GET 에 포함. 달력에서 📰 표시, 누르면 글 편집으로 이동, 수정·삭제 API 는 uuid 가 아니라 400.
+  - 구글 캘린더 구독(ICS): DB `calendar_feed_tokens`(토큰 1행, 관리자 읽기 · 주관리자 쓰기 RLS, 마이그레이션 `calendar_feed_tokens` 적용 완료) · `GET/POST /api/admin/calendar/feed`(주소 읽기 / 주관리자 발급·재발급, admin_logs `calendar.feed.rotate`) · `GET /api/calendar/feed.ics?key=`(service role 로 토큰 대조, IP 당 10분 60회, 오늘 −6개월~+12개월, `lib/calendar/ics.ts buildIcs`: UTC 시각 · 종일은 DATE(종료 다음 날) · 이스케이프 · 70자 접기 · 담당자 설명 · 소식 글 행사 포함, `Cache-Control: private, no-store`). 화면 「구글 캘린더 구독」 모달: 주소 복사 · 등록 순서 안내 · 주관리자만 「구독 링크 만들기 / 새 링크로 바꾸기」(재발급 시 옛 링크 즉시 차단). 주소를 아는 사람은 로그인 없이 일정 제목을 읽을 수 있다는 경고 문구.
+  - 테스트 `tests/calendar.test.ts` 20개(ICS · 글 합치기 · 링크 · 토큰 발급 권한 · 피드 404/200) — 총 323 통과. tsc · eslint 통과. 로컬 목 백엔드 + Playwright: 월 보기(📰 행사) · 구독 모달 · 미리 채워진 등록 창 · 대시보드 카드 스크린샷, 콘솔 오류 0.
+- 사용자 확인: 스테이징에서 일정 등록 → 다른 관리자 계정에서 보이는지, 주관리자로 「구독 링크 만들기」 → 구글 캘린더 「URL로 추가」. 확인 후 「배포해」.
 
 ## M30. 검색엔진 등록 — 구글 서치콘솔 · 네이버 서치어드바이저 소유 확인, 운영 사이트 주소를 실도메인으로 (사용자 요청, 2026-12-07)
 - [x] 소유 확인 코드는 코드 수정 없이 어드민 `/admin/seo` 「검색엔진 소유 확인」(`seo.verify`)에 content 값만 저장(사용자). 네이버는 처음에 `<meta …>` 태그 전체를 넣어 「메타태그를 찾을 수 없습니다」 → 값만 넣도록 안내해 해결. 운영 홈 `<head>` 에 `google-site-verification` · `naver-site-verification` 두 태그 확인.

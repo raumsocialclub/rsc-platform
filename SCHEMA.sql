@@ -852,3 +852,16 @@ create index calendar_events_assignee_idx on calendar_events(assignee_id);
 create trigger calendar_events_updated_at before update on calendar_events for each row execute function set_updated_at();
 alter table calendar_events enable row level security;
 create policy "admin calendar events" on calendar_events for all using (is_admin()) with check (is_admin());
+
+-- 팀 캘린더 구독 링크 (ICS). 구글 캘린더 등에서 /api/calendar/feed.ics?key=<token> 으로 구독한다. 링크를 아는 사람은 로그인 없이 일정 제목을 읽을 수 있으므로
+-- 토큰은 관리자만 읽고(RLS) 주관리자만 발급·재발급한다. 재발급하면 옛 링크는 바로 막힌다. 행은 항상 1개(앱이 지우고 새로 넣는다).
+create table calendar_feed_tokens (
+  id uuid primary key default gen_random_uuid(),
+  token text not null unique,                 -- base64url 32자 난수
+  created_by uuid references members(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+alter table calendar_feed_tokens enable row level security;
+create policy "admin read calendar feed token" on calendar_feed_tokens for select using (is_admin());
+create policy "owner write calendar feed token" on calendar_feed_tokens for all using (is_owner()) with check (is_owner());
+-- 피드 응답은 서버(service role)가 토큰을 대조한 뒤 만든다 (app/api/calendar/feed.ics)

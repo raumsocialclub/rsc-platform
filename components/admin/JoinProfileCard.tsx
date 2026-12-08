@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CARD, Badge } from "./ui";
 import { JoinApproveButton } from "./JoinApproveButton";
 import { badgeStyle, fmtDate } from "@/lib/admin/format";
+import { consultLink } from "@/lib/calendar/types";
 import { JOIN_STATE_KO, type ProfileCard } from "@/lib/inquiries/join";
 
 /**
@@ -22,7 +23,11 @@ export function JoinProfileCard({ id, card, approvedByName }: { id: string; card
           <div className="text-[14px] text-[rgba(55,56,60,.61)] mt-[4px]">{card.headline || "기본 정보 없음"}</div>
           {approved && <div className="text-[12px] text-[rgba(55,56,60,.61)] mt-[2px]">가입 승인 {fmtDate(card.approvedAt, true)}{approvedByName ? ` · ${approvedByName}` : ""}</div>}
         </div>
-        <JoinApproveButton id={id} approved={approved} name={card.name} />
+        <div className="flex items-center gap-[8px] flex-wrap">
+          {/* M31: 팀 캘린더에 상담 일정 등록 (이름만 미리 채움) */}
+          <Link href={consultLink(card.name, id, "join")} className="inline-flex items-center h-[40px] px-[14px] rounded-ds border border-lineNeutral text-[14px] font-semibold text-labelNeutral hover:border-primary hover:text-primary">📅 상담 일정 잡기</Link>
+          <JoinApproveButton id={id} approved={approved} name={card.name} />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] gap-[24px] items-start">

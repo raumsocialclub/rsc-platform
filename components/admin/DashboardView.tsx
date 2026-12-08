@@ -4,6 +4,10 @@ import { INQUIRY_STATUS, badgeStyle, fmtShortDate, inquiryBadge, orderBadge, won
 import type { DashboardStats, Range } from "@/lib/admin/stats";
 import { BOOKING_STATUS_KO } from "@/lib/bookings/types";
 import { fmtDay, fmtTime } from "@/lib/programs/format";
+import { eventTimeLabel, fmtDateKo } from "@/lib/calendar/grid";
+import { CALENDAR_KIND_META, isReadonlyEvent, type CalendarEvent } from "@/lib/calendar/types";
+
+export type TodayAgenda = { date: string; events: CalendarEvent[]; names: Record<string, string> };
 
 const RANGES: { key: Range; label: string }[] = [{ key: "month", label: "이번 달" }, { key: "last", label: "지난 달" }, { key: "year", label: "올해" }];
 
@@ -16,7 +20,7 @@ function delta(cur: number, prev: number, unit: string, prevLabel: string): { te
 }
 
 /** design/RSC Admin.dc.html DASHBOARD 뷰: KPI 4 · 일별(월별) 매출 바 · 프로그램별 매출 · 상담 신청 수집 현황(설문/홈, 최근 5건) · 최근 예약 + 마감 임박 (ToDo M7) */
-export function DashboardView({ s }: { s: DashboardStats }) {
+export function DashboardView({ s, today }: { s: DashboardStats; today?: TodayAgenda }) {
   const prevLabel = s.range === "year" ? "작년" : "지난 달";
   const rev = delta(s.revenue, s.prevRevenue, "원", prevLabel);
   const bk = delta(s.bookings, s.prevBookings, "건", prevLabel);
@@ -60,6 +64,37 @@ export function DashboardView({ s }: { s: DashboardStats }) {
           );
         })}
       </div>
+
+      {today && (
+        <div className={`${CARD} p-[24px] mb-[28px]`}>
+          <div className="flex justify-between items-baseline gap-[12px] flex-wrap mb-[14px]">
+            <b className="text-[14px]">오늘 일정 <span className="font-normal text-[13px] text-[rgba(55,56,60,.61)] ml-[6px]">{fmtDateKo(today.date)} · {today.events.length}건</span></b>
+            <Link href="/admin/calendar" className="text-[13px] text-primary font-semibold">팀 캘린더 →</Link>
+          </div>
+          {today.events.length === 0 ? (
+            <div className="text-[13px] text-[rgba(55,56,60,.61)]">오늘 등록된 일정이 없습니다. 팀 캘린더에서 미팅 · 상담 · 행사 일정을 등록할 수 있습니다.</div>
+          ) : (
+            <ul className="m-0 p-0 list-none grid gap-[8px]">
+              {today.events.map((e) => {
+                const m = CALENDAR_KIND_META[e.kind];
+                const ro = isReadonlyEvent(e);
+                return (
+                  <li key={e.id}>
+                    <Link href={ro && e.href ? e.href : "/admin/calendar"} className="grid grid-cols-[92px_minmax(0,1fr)] gap-[12px] items-center py-[6px] px-[8px] rounded-ds-sm hover:bg-[rgba(112,115,124,.05)]">
+                      <span className="text-[13px] font-semibold text-label">{eventTimeLabel(e)}</span>
+                      <span className="min-w-0 flex items-center gap-[8px] flex-wrap">
+                        <span className="inline-flex items-center h-[20px] px-[7px] rounded-ds-sm text-[11px] font-semibold" style={{ background: m.bg, color: m.color }}>{m.label}</span>
+                        <b className="text-[14px] text-label truncate">{e.title}</b>
+                        <span className="text-[12px] text-[rgba(55,56,60,.61)]">{ro ? "소식 글 행사" : `담당 ${e.assignee_id ? today.names[e.assignee_id] ?? "—" : "없음"}${e.location ? ` · ${e.location}` : ""}`}</span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 min-[1201px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-[16px] mb-[28px]">
         <div className={`${CARD} p-[24px]`}>

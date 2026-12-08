@@ -155,3 +155,113 @@ describe("어드민 캘린더 API", () => {
     expect(logs.map((l) => l.action)).toEqual(["calendar.update", "calendar.delete"]);
   });
 });
+
+describe("소식 글 행사 자동 표시 · 상담 일정 잡기 링크 · 미리 채움", () => {
+  beforeEach(() => {
+    db.tables.calendar_events = [];
+    db.tables.posts = [];
+    me = { id: ADMIN, role: "admin" };
+  });
+  it("발행된 글의 행사 일자가 읽기 전용 종일 「행사」로 합쳐진다 (미발행·일자 없음 제외)", async () => {
+    db.tables.posts = [
+      { id: "p1", title: "12월 소셜나잇", event_date: "2026-12-12", summary: "라운지 나잇", published: true, published_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-02T00:00:00Z" },
+      { id: "p2", title: "미발행", event_date: "2026-12-13", published: false },
+      { id: "p3", title: "일자 없음", event_date: null, published: true },
+    ];
+    db.tables.calendar_events = [{ id: "a", kind: "meeting", title: "회의", starts_at: "2026-12-10T05:00:00.000Z", ends_at: "2026-12-10T06:00:00.000Z", all_day: false }];
+    const { GET } = await import("@/app/api/admin/calendar/route");
+    const j = (await (await GET(req("/api/admin/calendar?from=2026-12-01&to=2026-12-31", "GET"))).json()) as { events: CalendarEvent[] };
+    expect(j.events.map((e) => e.id)).toEqual(["a", "post:p1"]);
+    const post = j.events[1];
+    expect(post).toMatchObject({ kind: "event", all_day: true, source: "post", href: "/admin/posts/p1", starts_at: "2026-12-11T15:00:00.000Z", ends_at: "2026-12-12T14:59:59.000Z", memo: "라운지 나잇" });
+    const { isReadonlyEvent } = await import("@/lib/calendar/types");
+    expect(isReadonlyEvent(post)).toBe(true);
+    expect(isReadonlyEvent(j.events[0])).toBe(false);
+  });
+  it("자동 항목(post:…)은 수정·삭제 API 가 받지 않는다 (uuid 가 아니라 400)", async () => {
+    const { PUT, DELETE } = await import("@/app/api/admin/calendar/[id]/route");
+    expect((await PUT(req("/api/admin/calendar/post:p1", "PUT", valid), ctx("post:p1"))).status).toBe(400);
+    expect((await DELETE(req("/api/admin/calendar/post:p1", "DELETE"), ctx("post:p1"))).status).toBe(400);
+  });
+  it("「상담 일정 잡기」 링크는 이름만 담고 전화번호는 넣지 않는다", async () => {
+    const { consultLink } = await import("@/lib/calendar/types");
+    const { draftFromSearch } = await import("@/lib/calendar/draft");
+    const href = consultLink("홍길동", ID);
+    expect(href.startsWith("/admin/calendar?")).toBe(true);
+    const sp = Object.fromEntries(new URL(`https://x${href}`).searchParams);
+    expect(sp).toEqual({ new: "consult", title: "홍길동 님 상담", memo: `상담 신청 보기: /admin/inquiries?id=${ID}` });
+    expect(Object.fromEntries(new URL(`https://x${consultLink(" ", ID, "join")}`).searchParams)).toMatchObject({ title: "상담", memo: `가입 신청 보기: /admin/join/${ID}` });
+    expect(draftFromSearch(sp, "2026-12-10")).toEqual({ kind: "consult", title: "홍길동 님 상담", memo: `상담 신청 보기: /admin/inquiries?id=${ID}`, date: "2026-12-10", end_date: "2026-12-10" });
+    expect(draftFromSearch({ new: "party", date: "bad" }, "2026-12-10")).toMatchObject({ kind: "consult", date: "2026-12-10" });
+    expect(draftFromSearch({}, "2026-12-10")).toBeNull();
+  });
+});
+
+describe("구글 캘린더 구독 (ICS)", () => {
+  const TOKEN = "abcdefghijklmnopqrstuvwxyz012345";
+  beforeEach(() => {
+    db.tables.calendar_events = [];
+    db.tables.posts = [];
+    db.tables.calendar_feed_tokens = [];
+    logs.length = 0;
+    me = { id: ADMIN, role: "admin" };
+  });
+  it("ICS 문자열: 시간 일정은 UTC, 종일은 날짜(종료 다음 날), 특수문자 이스케이프, 담당자 설명", async () => {
+    const { buildIcs, icsEscape, foldLine } = await import("@/lib/calendar/ics");
+    const ics = buildIcs(
+      [
+        ev({ id: "e1", kind: "consult", title: "홍길동 님 상담; 1차, 대면", starts_at: "2026-12-10T05:00:00.000Z", ends_at: "2026-12-10T06:00:00.000Z", assignee_id: ADMIN, location: "RSC 라운지", updated_at: "2026-12-01T00:00:00.000Z" }),
+        ev({ id: "e2", kind: "event", title: "연말 파티", starts_at: "2026-12-09T15:00:00.000Z", ends_at: "2026-12-11T14:59:59.000Z", all_day: true, memo: "줄1\n줄2" }),
+      ],
+      { name: "RSC 팀 캘린더", domain: "www.raumsocialclub.co.kr", names: { [ADMIN]: "김매니저" }, now: new Date("2026-12-08T00:00:00.000Z") },
+    );
+    expect(ics.startsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n")).toBe(true);
+    expect(ics).toContain("X-WR-CALNAME:RSC 팀 캘린더");
+    expect(ics).toContain("UID:e1@www.raumsocialclub.co.kr");
+    expect(ics).toContain("DTSTART:20261210T050000Z\r\nDTEND:20261210T060000Z");
+    expect(ics).toContain("SUMMARY:[상담] 홍길동 님 상담\\; 1차\\, 대면");
+    expect(ics).toContain("LOCATION:RSC 라운지");
+    expect(ics).toContain("DESCRIPTION:담당: 김매니저");
+    expect(ics).toContain("DTSTART;VALUE=DATE:20261210\r\nDTEND;VALUE=DATE:20261212");
+    expect(ics).toContain("DESCRIPTION:줄1\\n줄2");
+    expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+    expect(icsEscape("a,b;c\\d\ne")).toBe("a\\,b\\;c\\\\d\\ne");
+    expect(foldLine("x".repeat(100))).toBe("x".repeat(70) + "\r\n " + "x".repeat(30));
+  });
+  it("구독 주소: 관리자는 읽기만, 주관리자가 발급하면 옛 토큰은 지워지고 활동 로그가 남는다", async () => {
+    const { GET, POST } = await import("@/app/api/admin/calendar/feed/route");
+    expect(((await (await GET()).json()) as { url: string | null }).url).toBeNull();
+    expect((await POST()).status).toBe(403); // 부관리자
+    me = { id: OWNER, role: "owner" };
+    const j = (await (await POST()).json()) as { ok: boolean; url: string };
+    expect(j.ok).toBe(true);
+    expect(j.url).toMatch(/^https:\/\/test\.example\/api\/calendar\/feed\.ics\?key=[A-Za-z0-9_-]{32}$/);
+    expect(db.tables.calendar_feed_tokens).toHaveLength(1);
+    const first = db.tables.calendar_feed_tokens[0].token;
+    await POST();
+    expect(db.tables.calendar_feed_tokens).toHaveLength(1);
+    expect(db.tables.calendar_feed_tokens[0].token).not.toBe(first);
+    expect(logs.filter((l) => l.action === "calendar.feed.rotate")).toHaveLength(2);
+    me = { id: ADMIN, role: "admin" };
+    expect(((await (await GET()).json()) as { url: string | null }).url).toContain(`key=${db.tables.calendar_feed_tokens[0].token}`);
+  });
+  it("피드: 토큰이 맞을 때만 ICS, 틀리면 404, 팀 일정 + 소식 글 행사 포함", async () => {
+    vi.doMock("@/lib/supabase/admin", () => ({ createAdminClient: () => db.client, hasServiceRoleKey: () => true }));
+    vi.doMock("@/lib/ratelimit", () => ({ limitByIp: async () => ({ ok: true }), tooManyResponse: () => new Response("429", { status: 429 }) }));
+    db.tables.calendar_feed_tokens = [{ id: "t", token: TOKEN }];
+    db.tables.calendar_events = [{ id: "a", kind: "meeting", title: "회의", starts_at: `${new Date().getUTCFullYear()}-06-10T05:00:00.000Z`, ends_at: `${new Date().getUTCFullYear()}-06-10T06:00:00.000Z`, all_day: false, assignee_id: ADMIN }];
+    const { GET } = await import("@/app/api/calendar/feed.ics/route");
+    const bad = await GET(req(`/api/calendar/feed.ics?key=${"z".repeat(32)}`, "GET"));
+    expect(bad.status).toBe(404);
+    expect((await GET(req(`/api/calendar/feed.ics?key=short`, "GET"))).status).toBe(404);
+    const res = await GET(req(`/api/calendar/feed.ics?key=${TOKEN}`, "GET"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/calendar");
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    const body = await res.text();
+    expect(body).toContain("BEGIN:VCALENDAR");
+    expect(body).toContain("X-WR-CALNAME:RSC 팀 캘린더");
+    vi.doUnmock("@/lib/supabase/admin");
+    vi.doUnmock("@/lib/ratelimit");
+  });
+});

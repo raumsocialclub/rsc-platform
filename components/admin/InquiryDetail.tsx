@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BTN_PRIMARY, BTN_SECONDARY, FIELD } from "./ui";
 import { IssuedCodeBox } from "./IssuedCodeBox";
 import { INQUIRY_STATUS, badgeStyle, fmtDate } from "@/lib/admin/format";
+import { consultLink } from "@/lib/calendar/types";
 import type { InquiryCrm } from "@/lib/crm/inquiries";
 import { STATUS_KO } from "@/lib/crm/types";
 import { entryLabel, eventsOf, inquiryTrack, isPrereg, trackLabel } from "@/lib/inquiries/track";
@@ -140,7 +142,11 @@ export function InquiryDetail({ inquiry, profileKo, profileBody, crm = null }: P
     <div className="bg-white border border-[rgba(112,115,124,.08)] p-[26px]">
       <div className="text-[12px] tracking-[.02em] text-[rgba(55,56,60,.61)] mb-[16px]">{inquiry.answers?.form === "apply" ? "상담 전 설문 응답" : inquiry.answers?.form === "match" ? (eventsOf(inquiry).length ? "행사 참여 신청 (3분 프로필 설문)" : isPrereg(inquiry) ? "사전등록 응답 (3분 프로필 설문)" : "프로필 진단 응답 (3분 프로필 진단)") : "신청 상세"}</div>
       <div className="text-[20px] font-semibold mb-[4px]">{inquiry.name || "이름 없음"}{a.inviteCode && <span className="ml-[8px] inline-block px-[8px] py-[2px] text-[12px] font-semibold align-middle tracking-[.04em]" style={badgeStyle("brand")} title="프로필 진단에서 입력한 초대코드">초대코드 {a.inviteCode}</span>}</div>
-      <div className="text-[13px] text-[rgba(55,56,60,.61)] mb-[20px]">{inquiry.phone || "—"} · {fmtDate(inquiry.created_at, true)}</div>
+      <div className="flex items-center justify-between gap-[10px] flex-wrap mb-[20px]">
+        <div className="text-[13px] text-[rgba(55,56,60,.61)]">{inquiry.phone || "—"} · {fmtDate(inquiry.created_at, true)}</div>
+        {/* M31: 팀 캘린더에 상담 일정 등록 (이름만 미리 채움, 전화번호는 넘기지 않음) */}
+        <Link href={consultLink(inquiry.name, inquiry.id)} className="inline-flex items-center h-[30px] px-[10px] rounded-ds-sm border border-lineNeutral text-[12px] font-semibold text-labelNeutral hover:border-primary hover:text-primary">📅 상담 일정 잡기</Link>
+      </div>
 
       {inquiry.result_type && (
         <div className="bg-white p-[16px] mb-[20px]">
