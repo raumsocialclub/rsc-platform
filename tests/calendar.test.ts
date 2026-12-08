@@ -235,7 +235,7 @@ describe("구글 캘린더 구독 (ICS)", () => {
     me = { id: OWNER, role: "owner" };
     const j = (await (await POST()).json()) as { ok: boolean; url: string };
     expect(j.ok).toBe(true);
-    expect(j.url).toMatch(/^https:\/\/test\.example\/api\/calendar\/feed\.ics\?key=[A-Za-z0-9_-]{32}$/);
+    expect(j.url).toMatch(/^https:\/\/[a-z.]+\/api\/calendar\/feed\.ics\?key=[A-Za-z0-9_-]{32}$/); // 주소 앞부분은 NEXT_PUBLIC_SITE_URL(CI 는 ci.example)
     expect(db.tables.calendar_feed_tokens).toHaveLength(1);
     const first = db.tables.calendar_feed_tokens[0].token;
     await POST();
