@@ -189,6 +189,10 @@
 - [x] 운영 배포 (2026-11-25, 4704784 · dpl_5i3nqEWv2ajzqZ6PAXDX83P982da) — /news 카드 「프로그램 일정」+행사 일자/Coming soon·참여하기, 상세 참여하기, /match-check?event= 첫 화면, 홈·어드민 진입 200 확인
 - [ ] 후속 후보: 참석 확정 문자/알림톡 자동 안내(유료 발송), 행사 정원·마감 인원, 휴대폰 본인확인(인증번호) 후 빠른 신청, 대시보드 「참여 신청」 카드.
 
+## M32. 파비콘 교체 — RSC 엠블럼(올리브 배경, 흰 RSC 모노그램) (사용자 요청, 2026-12-08)
+- [x] 사용자가 올린 512×512 PNG 한 장에서 `public/favicon.ico`(16·32·48 PNG 압축 항목) · `favicon-48.png` · `favicon-192.png` · `favicon-512.png` · `apple-touch-icon.png`(180) 생성(sharp). 옛 `app/favicon.ico`(흰 바탕 구버전) 삭제 — Next 가 자동으로 내던 /favicon.ico 와 public 파일이 겹치지 않도록.
+- [x] `app/layout.tsx` 메타데이터 `icons`(icon 4종 · apple · shortcut) → 모든 페이지 `<head>` 에 링크 6개. 로컬 확인: 링크 렌더 · 5개 파일 모두 200 과 올바른 content-type. tsc · eslint 통과. 웹 매니페스트(PWA 설치 이름·색)는 요청 범위 밖이라 넣지 않음.
+
 ## M31. 팀 캘린더 — /admin/calendar, 미팅 · 고객 상담 · 내부 행사 일정을 팀원 모두가 한 화면에서 (사용자 요청, 2026-12-08)
 - [x] DB `calendar_events`(kind meeting/consult/event · title · starts_at/ends_at · all_day · assignee_id → members · location · memo · created_by · updated_at 트리거 · `ends_at >= starts_at` 체크 · 관리자 RLS). `SCHEMA.sql` 반영. 운영 DB 마이그레이션 `team_calendar_events` 적용 완료(2026-12-08, 사용자 승인).
 - [x] `lib/calendar/`: types(종류별 라벨·색) · schema(zod — 시간 일정은 시작·종료 시간 필수, 종일은 시작일 00:00~종료일 23:59:59 KST, 종료 < 시작 거부, 조회 기간 3개월 한도) · grid(일요일 시작 6주 격자 · 주 · KST 날짜별 묶기 · 시간 표시) · queries(기간에 걸치는 일정 · 활동 중인 관리자 = 담당자 선택지).

@@ -28,6 +28,17 @@ export async function generateMetadata(): Promise<Metadata> {
     description: seo.defaultDescription,
     keywords: seo.keywords ? seo.keywords.split(",").map((k) => k.trim()).filter(Boolean) : undefined,
     applicationName: siteName,
+    // 파비콘 (2026-12-08, public/ 에 둔 RSC 엠블럼): 브라우저 탭 · 북마크 · 홈 화면 추가(iOS) · 안드로이드/PWA 용 크기별 아이콘
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+        { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
+        { url: "/favicon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/favicon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+      shortcut: ["/favicon.ico"],
+    },
     robots: robotsFor(seo.indexing),
     verification: { google: seo.google || undefined, other: seo.naver ? { "naver-site-verification": seo.naver } : undefined },
     openGraph: { type: "website", locale: "ko_KR", siteName, title: siteName, description: seo.defaultDescription, images: image ? [{ url: image, width: 1200, height: 630, alt: siteName }] : undefined },
