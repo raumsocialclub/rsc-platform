@@ -33,6 +33,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const items = [
     { href: "/admin", label: "대시보드" },
+    { href: "/admin/calendar", label: "팀 캘린더" }, // M31: 미팅 · 상담 · 행사 일정을 팀원 모두가 한 화면에서
     { href: "/admin/members", label: "회원 DB" },
     { href: "/admin/events", label: "프로그램 참여 신청", badge: appliedEvents ?? 0 }, // M24: 소식 「참여하기」 신청자 DB. 예전 예약·결제형 프로그램 관리(/admin/programs)는 이 화면 하단 링크로만
     { href: "/admin/orders", label: "예약 · 결제" },

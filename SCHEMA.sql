@@ -829,3 +829,26 @@ create or replace function purge_expired_survey_identities() returns void langua
 $$;
 revoke all on function purge_expired_survey_identities() from public, anon, authenticated;
 select cron.schedule('purge-expired-survey-identities', '52 3 * * *', $$select public.purge_expired_survey_identities()$$);
+
+-- ---------- 2026-12-08 (M31): 팀 캘린더 — /admin/calendar. 관리자(팀원)가 미팅 · 고객 상담 · 내부 행사 일정을 날짜별로 등록하고 모두가 한 화면에서 본다.
+-- 담당자(assignee_id)는 관리자 계정(members.role ∈ admin·owner)만. 고객 개인정보는 적지 않는 것이 원칙(이름 정도만, 전화번호·주소는 상담 신청 DB 에 있음).
+create table calendar_events (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('meeting', 'consult', 'event')),   -- 미팅 | 상담 | 행사
+  title text not null,
+  starts_at timestamptz not null,
+  ends_at timestamptz not null,
+  all_day boolean not null default false,     -- 종일: starts_at 00:00 ~ ends_at 23:59:59 (한국 시간)
+  assignee_id uuid references members(id) on delete set null,   -- 담당자(관리자). 계정이 지워지면 비움
+  location text,                              -- 장소 또는 온라인 링크 메모
+  memo text,
+  created_by uuid references members(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (ends_at >= starts_at)
+);
+create index calendar_events_range_idx on calendar_events(starts_at, ends_at);
+create index calendar_events_assignee_idx on calendar_events(assignee_id);
+create trigger calendar_events_updated_at before update on calendar_events for each row execute function set_updated_at();
+alter table calendar_events enable row level security;
+create policy "admin calendar events" on calendar_events for all using (is_admin()) with check (is_admin());

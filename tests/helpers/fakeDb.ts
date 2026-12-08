@@ -1,5 +1,5 @@
 /**
- * Supabase 쿼리 빌더 흉내. 테이블별 행 배열을 주면 select/eq/in/is/ilike/gte/lt/order/limit/maybeSingle/single 과
+ * Supabase 쿼리 빌더 흉내. 테이블별 행 배열을 주면 select/eq/in/is/ilike/gte/gt/lte/lt/order/limit/maybeSingle/single 과
  * insert/update/upsert/delete 를 처리하고, 쓰기 호출은 calls 에 기록한다. 테스트 전용.
  */
 type Row = Record<string, unknown>;
@@ -30,6 +30,8 @@ export function fakeDb(seed: Record<string, Row[]> = {}) {
           if (op === "is") return x === v || (v === null && x === undefined);
           if (op === "ilike") return String(x ?? "").toLowerCase() === String(v).toLowerCase();
           if (op === "gte") return (x as number) >= (v as number);
+          if (op === "gt") return (x as number) > (v as number);
+          if (op === "lte") return (x as number) <= (v as number);
           if (op === "lt") return (x as number) < (v as number);
           return true;
         }),
@@ -82,6 +84,8 @@ export function fakeDb(seed: Record<string, Row[]> = {}) {
       is: chain((col: unknown, v: unknown) => { filters.push(["is", col as string, v]); }),
       ilike: chain((col: unknown, v: unknown) => { filters.push(["ilike", col as string, v]); }),
       gte: chain((col: unknown, v: unknown) => { filters.push(["gte", col as string, v]); }),
+      gt: chain((col: unknown, v: unknown) => { filters.push(["gt", col as string, v]); }),
+      lte: chain((col: unknown, v: unknown) => { filters.push(["lte", col as string, v]); }),
       lt: chain((col: unknown, v: unknown) => { filters.push(["lt", col as string, v]); }),
       order: chain(() => {}),
       limit: chain((n: unknown) => { limitN = n as number; }),
