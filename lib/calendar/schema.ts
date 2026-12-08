@@ -16,6 +16,7 @@ export const CalendarInputSchema = z
     start_time: z.string().trim().regex(/^(\d{2}:\d{2})?$/, "시작 시간 형식이 올바르지 않습니다.").default(""),
     end_time: z.string().trim().regex(/^(\d{2}:\d{2})?$/, "종료 시간 형식이 올바르지 않습니다.").default(""),
     assignee_id: z.string().trim().default("").refine((v) => v === "" || z.string().uuid().safeParse(v).success, "담당자 값이 올바르지 않습니다."),
+    attendee_ids: z.array(z.string().uuid("참석자 값이 올바르지 않습니다.")).max(20, "참석자는 20명까지 넣을 수 있습니다.").default([]).transform((a) => [...new Set(a)]),
     location: z.string().trim().max(200, "장소는 200자 이내로 입력해 주세요.").default(""),
     memo: z.string().trim().max(2000, "메모는 2000자 이내로 입력해 주세요.").default(""),
   })
@@ -53,6 +54,7 @@ export function toRow(v: CalendarInput) {
     ends_at: range.ends_at,
     all_day: v.all_day,
     assignee_id: v.assignee_id || null,
+    attendee_ids: v.attendee_ids,
     location: v.location || null,
     memo: v.memo || null,
   };

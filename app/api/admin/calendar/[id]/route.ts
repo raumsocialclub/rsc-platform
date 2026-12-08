@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/guard";
 import { logAdmin } from "@/lib/admin/log";
-import { isTeammate } from "@/lib/calendar/queries";
+import { missingTeammates } from "@/lib/calendar/queries";
 import { CalendarInputSchema, firstIssue, toRow } from "@/lib/calendar/schema";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,7 +20,7 @@ export async function PUT(req: Request, ctx: Ctx) {
   if (!Id.safeParse(id).success) return badId();
   const parsed = CalendarInputSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ ok: false, message: firstIssue(parsed.error) }, { status: 400 });
-  if (parsed.data.assignee_id && !(await isTeammate(parsed.data.assignee_id))) return NextResponse.json({ ok: false, message: "담당자는 관리자 계정만 지정할 수 있습니다." }, { status: 400 });
+  if ((await missingTeammates([...(parsed.data.assignee_id ? [parsed.data.assignee_id] : []), ...parsed.data.attendee_ids])).length) return NextResponse.json({ ok: false, message: "담당자와 참석자는 관리자 계정만 지정할 수 있습니다." }, { status: 400 });
   const supabase = await createClient();
   const { data, error } = await supabase.from("calendar_events").update(toRow(parsed.data)).eq("id", id).select("id").maybeSingle();
   if (error) {

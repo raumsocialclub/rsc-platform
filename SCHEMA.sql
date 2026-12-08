@@ -840,6 +840,7 @@ create table calendar_events (
   ends_at timestamptz not null,
   all_day boolean not null default false,     -- 종일: starts_at 00:00 ~ ends_at 23:59:59 (한국 시간)
   assignee_id uuid references members(id) on delete set null,   -- 담당자(관리자). 계정이 지워지면 비움
+  attendee_ids uuid[] not null default '{}',  -- 참석자(관리자 여러 명, 앱에서 관리자인지 검증. 2026-12-08 추가)
   location text,                              -- 장소 또는 온라인 링크 메모
   memo text,
   created_by uuid references members(id) on delete set null,

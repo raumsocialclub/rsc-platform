@@ -85,7 +85,7 @@ export function DashboardView({ s, today }: { s: DashboardStats; today?: TodayAg
                       <span className="min-w-0 flex items-center gap-[8px] flex-wrap">
                         <span className="inline-flex items-center h-[20px] px-[7px] rounded-ds-sm text-[11px] font-semibold" style={{ background: m.bg, color: m.color }}>{m.label}</span>
                         <b className="text-[14px] text-label truncate">{e.title}</b>
-                        <span className="text-[12px] text-[rgba(55,56,60,.61)]">{ro ? "소식 글 행사" : `담당 ${e.assignee_id ? today.names[e.assignee_id] ?? "—" : "없음"}${e.location ? ` · ${e.location}` : ""}`}</span>
+                        <span className="text-[12px] text-[rgba(55,56,60,.61)]">{ro ? "소식 글 행사" : `담당 ${e.assignee_id ? today.names[e.assignee_id] ?? "—" : "없음"}${(e.attendee_ids ?? []).length ? ` · 참석 ${e.attendee_ids.map((id) => today.names[id] ?? "—").join(", ")}` : ""}${e.location ? ` · ${e.location}` : ""}`}</span>
                       </span>
                     </Link>
                   </li>

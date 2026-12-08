@@ -20,6 +20,7 @@ export type CalendarEvent = {
   ends_at: string;
   all_day: boolean;
   assignee_id: string | null;
+  attendee_ids: string[];      // 참석자(관리자) — 담당자 외에 함께하는 팀원
   location: string | null;
   memo: string | null;
   created_by: string | null;
@@ -55,6 +56,7 @@ export type CalendarForm = {
   start_time: string; // HH:MM
   end_time: string;   // HH:MM
   assignee_id: string; // "" = 담당자 없음
+  attendee_ids: string[]; // 참석자(관리자 id)
   location: string;
   memo: string;
 };

@@ -4,7 +4,7 @@ import type { CalendarEvent, Teammate } from "./types";
 import { toKstIso } from "@/lib/programs/format";
 import { createClient } from "@/lib/supabase/server";
 
-const COLS = "id, kind, title, starts_at, ends_at, all_day, assignee_id, location, memo, created_by, created_at, updated_at";
+const COLS = "id, kind, title, starts_at, ends_at, all_day, assignee_id, attendee_ids, location, memo, created_by, created_at, updated_at";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = SupabaseClient<any, any, any>;
 
@@ -44,6 +44,7 @@ export async function queryPostEvents(db: Db, from: string, to: string): Promise
         ends_at: r.end,
         all_day: true,
         assignee_id: null,
+        attendee_ids: [],
         location: null,
         memo: p.summary || null,
         created_by: null,
@@ -74,9 +75,16 @@ export async function listTeammates(db?: Db): Promise<Teammate[]> {
 
 /** 담당자로 지정할 수 있는지 (활동 중인 관리자) */
 export async function isTeammate(id: string): Promise<boolean> {
+  return (await missingTeammates([id])).length === 0;
+}
+
+/** 주어진 id 중 활동 중인 관리자가 아닌 것 (담당자·참석자 검증) */
+export async function missingTeammates(ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return [];
   const supabase = await createClient();
-  const { data } = await supabase.from("members").select("id").eq("id", id).in("role", ["admin", "owner"]).eq("status", "active").maybeSingle();
-  return !!data;
+  const { data } = await supabase.from("members").select("id").in("id", ids).in("role", ["admin", "owner"]).eq("status", "active");
+  const ok = new Set(((data ?? []) as { id: string }[]).map((r) => r.id));
+  return ids.filter((id) => !ok.has(id));
 }
 
 /** 구독 링크 토큰 (관리자 누구나 읽음). 없으면 null */

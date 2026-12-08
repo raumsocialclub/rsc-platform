@@ -51,7 +51,8 @@ export function buildIcs(events: CalendarEvent[], opt: IcsOptions): string {
   for (const e of events) {
     const kind = CALENDAR_KIND_META[e.kind]?.label ?? e.kind;
     const who = e.assignee_id ? names[e.assignee_id] : "";
-    const desc = [who ? `담당: ${who}` : "", e.memo ?? "", e.source === "post" ? "소식 게시판의 행사 일자에서 자동으로 가져온 일정" : ""].filter(Boolean).join("\n");
+    const att = (e.attendee_ids ?? []).map((id) => names[id]).filter(Boolean).join(", ");
+    const desc = [who ? `담당: ${who}` : "", att ? `참석: ${att}` : "", e.memo ?? "", e.source === "post" ? "소식 게시판의 행사 일자에서 자동으로 가져온 일정" : ""].filter(Boolean).join("\n");
     lines.push("BEGIN:VEVENT");
     lines.push(`UID:${e.id}@${opt.domain}`);
     lines.push(`DTSTAMP:${stamp}`);

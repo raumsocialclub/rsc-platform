@@ -16,11 +16,11 @@ const TOOL_BTN = "inline-flex items-center justify-center h-[36px] px-[12px] rou
 
 function emptyForm(date: string, meId: string): CalendarForm {
   const t = defaultTimes();
-  return { kind: "meeting", title: "", date, end_date: date, all_day: false, start_time: t.start, end_time: t.end, assignee_id: meId, location: "", memo: "" };
+  return { kind: "meeting", title: "", date, end_date: date, all_day: false, start_time: t.start, end_time: t.end, assignee_id: meId, attendee_ids: [], location: "", memo: "" };
 }
 function toForm(e: CalendarEvent): CalendarForm {
   const s = fromKstIso(e.starts_at), en = fromKstIso(e.ends_at);
-  return { kind: e.kind, title: e.title, date: s.date, end_date: en.date, all_day: e.all_day, start_time: e.all_day ? "10:00" : s.time, end_time: e.all_day ? "11:00" : en.time, assignee_id: e.assignee_id ?? "", location: e.location ?? "", memo: e.memo ?? "" };
+  return { kind: e.kind, title: e.title, date: s.date, end_date: en.date, all_day: e.all_day, start_time: e.all_day ? "10:00" : s.time, end_time: e.all_day ? "11:00" : en.time, assignee_id: e.assignee_id ?? "", attendee_ids: e.attendee_ids ?? [], location: e.location ?? "", memo: e.memo ?? "" };
 }
 
 /**
@@ -66,7 +66,8 @@ export function CalendarView({ initialEvents, initialRange, teammates, meId, tod
     if (r.from < loadedRange.from || r.to > loadedRange.to) void reload(r);
   };
 
-  const visible = useMemo(() => events.filter((e) => kinds.has(e.kind) && (who === "" || (who === "none" ? !e.assignee_id : e.assignee_id === who))), [events, kinds, who]);
+  // 팀원 필터: 담당자이거나 참석자인 일정
+  const visible = useMemo(() => events.filter((e) => kinds.has(e.kind) && (who === "" || (who === "none" ? !e.assignee_id && (e.attendee_ids ?? []).length === 0 : e.assignee_id === who || (e.attendee_ids ?? []).includes(who)))), [events, kinds, who]);
   const byDay = useMemo(() => groupByDay(visible, days), [visible, days]);
   const monthCount = useMemo(() => {
     const { from, to } = view === "month" ? { from: `${ym.y}-${String(ym.m).padStart(2, "0")}-01`, to: addDays(`${ym.y}-${String(ym.m).padStart(2, "0")}-01`, 31) } : range;
@@ -171,10 +172,10 @@ export function CalendarView({ initialEvents, initialRange, teammates, meId, tod
             );
           })}
         </div>
-        <select value={who} onChange={(e) => setWho(e.target.value)} className={`${FIELD} !w-auto !min-h-[36px] !py-[4px]`} aria-label="담당자 필터">
-          <option value="">담당자 전체</option>
+        <select value={who} onChange={(e) => setWho(e.target.value)} className={`${FIELD} !w-auto !min-h-[36px] !py-[4px]`} aria-label="팀원 필터 (담당 또는 참석)">
+          <option value="">팀원 전체</option>
           {teammates.map((t) => <option key={t.id} value={t.id}>{t.name}{t.id === meId ? " (나)" : ""}</option>)}
-          <option value="none">담당자 없음</option>
+          <option value="none">담당 · 참석 없음</option>
         </select>
       </div>
 
@@ -209,7 +210,7 @@ export function CalendarView({ initialEvents, initialRange, teammates, meId, tod
                           {!e.all_day && <span className="font-semibold mr-[4px]">{eventTimeLabel(e).slice(0, 5)}</span>}
                           <span className="font-medium">{isReadonlyEvent(e) ? "📰 " : ""}{e.title}</span>
                         </span>
-                        {view === "week" && e.assignee_id && <span className="block text-[10px] opacity-80">{nameOf[e.assignee_id] ?? "담당자"}</span>}
+                        {view === "week" && (e.assignee_id || (e.attendee_ids ?? []).length > 0) && <span className="block text-[10px] opacity-80">{[e.assignee_id ? nameOf[e.assignee_id] ?? "담당자" : "", (e.attendee_ids ?? []).length ? `+${e.attendee_ids.length}명` : ""].filter(Boolean).join(" ")}</span>}
                       </button>
                     );
                   })}
@@ -242,7 +243,7 @@ export function CalendarView({ initialEvents, initialRange, teammates, meId, tod
                         <b className="text-[14px] text-label">{e.title}</b>
                       </div>
                       <div className={`text-[12px] ${MUTED} mt-[4px]`}>
-                        {isReadonlyEvent(e) ? "소식 게시판의 행사 일자 · 누르면 글 편집으로 이동" : `담당 ${e.assignee_id ? nameOf[e.assignee_id] ?? "탈퇴한 관리자" : "없음"}${e.location ? ` · ${e.location}` : ""}`}
+                        {isReadonlyEvent(e) ? "소식 게시판의 행사 일자 · 누르면 글 편집으로 이동" : `담당 ${e.assignee_id ? nameOf[e.assignee_id] ?? "탈퇴한 관리자" : "없음"}${(e.attendee_ids ?? []).length ? ` · 참석 ${e.attendee_ids.map((id) => nameOf[id] ?? "탈퇴한 관리자").join(", ")}` : ""}${e.location ? ` · ${e.location}` : ""}`}
                       </div>
                       {e.memo && <div className="text-[13px] text-labelNeutral mt-[6px] whitespace-pre-wrap">{e.memo}</div>}
                     </div>
@@ -328,11 +329,26 @@ function EventModal({ modal, teammates, meId, busy, err, onChange, onClose, onSa
         </div>
 
         <label className={LABEL}>담당자
-          <select className={FIELD} value={f.assignee_id} onChange={(e) => set("assignee_id", e.target.value)}>
+          <select className={FIELD} value={f.assignee_id} onChange={(e) => onChange({ ...f, assignee_id: e.target.value, attendee_ids: f.attendee_ids.filter((x) => x !== e.target.value) })}>
             <option value="">담당자 없음</option>
             {teammates.map((t) => <option key={t.id} value={t.id}>{t.name}{t.id === meId ? " (나)" : ""}</option>)}
           </select>
         </label>
+        <div className={LABEL}>
+          <span>참석자 <span className="text-[12px]">· 함께하는 팀원을 누르면 추가됩니다{f.attendee_ids.length ? ` (${f.attendee_ids.length}명)` : ""}</span></span>
+          <div className="flex flex-wrap gap-[6px]">
+            {teammates.filter((t) => t.id !== f.assignee_id).map((t) => {
+              const on = f.attendee_ids.includes(t.id);
+              return (
+                <button key={t.id} type="button" aria-pressed={on} onClick={() => set("attendee_ids", on ? f.attendee_ids.filter((x) => x !== t.id) : [...f.attendee_ids, t.id])}
+                  className={`inline-flex items-center gap-[6px] h-[32px] px-[12px] rounded-pill border text-[13px] font-medium cursor-pointer transition-colors ${on ? "border-primary bg-[rgba(0,102,255,.08)] text-primary" : "border-lineNeutral bg-white text-labelNeutral hover:border-primary hover:text-primary"}`}>
+                  {on ? "✓ " : "+ "}{t.name}{t.id === meId ? " (나)" : ""}
+                </button>
+              );
+            })}
+            {teammates.filter((t) => t.id !== f.assignee_id).length === 0 && <span className="text-[12px]">추가할 다른 팀원이 없습니다.</span>}
+          </div>
+        </div>
         <label className={LABEL}>장소 · 링크<input className={FIELD} value={f.location} onChange={(e) => set("location", e.target.value)} placeholder="예: RSC 라운지 / 전화 / 줌 링크" maxLength={200} /></label>
         <label className={LABEL}>메모<textarea className={`${FIELD} min-h-[84px] resize-y`} value={f.memo} onChange={(e) => set("memo", e.target.value)} placeholder="팀원이 알아야 할 내용. 고객 전화번호 등 개인정보는 적지 않습니다." maxLength={2000} /></label>
 

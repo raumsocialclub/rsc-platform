@@ -22,10 +22,10 @@ vi.mock("@/lib/admin/guard", () => ({ requireAdmin: async () => (me && (me.role 
 const logs: { action: string; target?: string | null }[] = [];
 vi.mock("@/lib/admin/log", () => ({ logAdmin: async (_id: string, action: string, target?: string | null) => { logs.push({ action, target }); } }));
 
-const valid = { kind: "consult", title: "홍길동 님 상담", date: "2026-12-10", end_date: "", all_day: false, start_time: "14:00", end_time: "15:00", assignee_id: ADMIN, location: "RSC 라운지", memo: "" };
+const valid = { kind: "consult", title: "홍길동 님 상담", date: "2026-12-10", end_date: "", all_day: false, start_time: "14:00", end_time: "15:00", assignee_id: ADMIN, attendee_ids: [] as string[], location: "RSC 라운지", memo: "" };
 const req = (url: string, method: string, body?: unknown) => new Request(`https://test.example${url}`, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
-const ev = (over: Partial<CalendarEvent>): CalendarEvent => ({ id: "e", kind: "meeting", title: "t", starts_at: "2026-12-10T01:00:00.000Z", ends_at: "2026-12-10T02:00:00.000Z", all_day: false, assignee_id: null, location: null, memo: null, created_by: null, created_at: "", updated_at: "", ...over });
+const ev = (over: Partial<CalendarEvent>): CalendarEvent => ({ id: "e", kind: "meeting", title: "t", starts_at: "2026-12-10T01:00:00.000Z", ends_at: "2026-12-10T02:00:00.000Z", all_day: false, assignee_id: null, attendee_ids: [], location: null, memo: null, created_by: null, created_at: "", updated_at: "", ...over });
 
 describe("일정 입력 검증", () => {
   it("시간 일정은 시작·종료 시간이 필요하고 한국 시간으로 저장한다", () => {
@@ -122,6 +122,17 @@ describe("어드민 캘린더 API", () => {
     expect((await POST(req("/api/admin/calendar", "POST", { ...valid, assignee_id: "" }))).status).toBe(200);
     expect(db.tables.calendar_events).toHaveLength(2);
   });
+  it("참석자: 관리자 여러 명, 중복 제거, 일반 회원·모르는 id·21명 이상은 400", async () => {
+    const { POST } = await import("@/app/api/admin/calendar/route");
+    expect((await POST(req("/api/admin/calendar", "POST", { ...valid, attendee_ids: [OWNER, OWNER] }))).status).toBe(200);
+    expect(db.tables.calendar_events[0]).toMatchObject({ assignee_id: ADMIN, attendee_ids: [OWNER] });
+    expect((await POST(req("/api/admin/calendar", "POST", { ...valid, attendee_ids: [MEMBER] }))).status).toBe(400);
+    expect((await POST(req("/api/admin/calendar", "POST", { ...valid, attendee_ids: ["55555555-5555-4555-8555-555555555555"] }))).status).toBe(400);
+    expect((await POST(req("/api/admin/calendar", "POST", { ...valid, attendee_ids: ["abc"] }))).status).toBe(400);
+    expect((await POST(req("/api/admin/calendar", "POST", { ...valid, attendee_ids: Array.from({ length: 21 }, (_, i) => `55555555-5555-4555-8555-${String(i).padStart(12, "0")}`) }))).status).toBe(400);
+    expect(db.tables.calendar_events).toHaveLength(1);
+    expect(CalendarInputSchema.parse({ ...valid, attendee_ids: undefined }).attendee_ids).toEqual([]);
+  });
   it("잘못된 입력은 400 이고 저장하지 않는다", async () => {
     const { POST } = await import("@/app/api/admin/calendar/route");
     expect((await POST(req("/api/admin/calendar", "POST", { ...valid, title: "" }))).status).toBe(400);
@@ -210,10 +221,10 @@ describe("구글 캘린더 구독 (ICS)", () => {
     const { buildIcs, icsEscape, foldLine } = await import("@/lib/calendar/ics");
     const ics = buildIcs(
       [
-        ev({ id: "e1", kind: "consult", title: "홍길동 님 상담; 1차, 대면", starts_at: "2026-12-10T05:00:00.000Z", ends_at: "2026-12-10T06:00:00.000Z", assignee_id: ADMIN, location: "RSC 라운지", updated_at: "2026-12-01T00:00:00.000Z" }),
+        ev({ id: "e1", kind: "consult", title: "홍길동 님 상담; 1차, 대면", starts_at: "2026-12-10T05:00:00.000Z", ends_at: "2026-12-10T06:00:00.000Z", assignee_id: ADMIN, attendee_ids: [OWNER], location: "RSC 라운지", updated_at: "2026-12-01T00:00:00.000Z" }),
         ev({ id: "e2", kind: "event", title: "연말 파티", starts_at: "2026-12-09T15:00:00.000Z", ends_at: "2026-12-11T14:59:59.000Z", all_day: true, memo: "줄1\n줄2" }),
       ],
-      { name: "RSC 팀 캘린더", domain: "www.raumsocialclub.co.kr", names: { [ADMIN]: "김매니저" }, now: new Date("2026-12-08T00:00:00.000Z") },
+      { name: "RSC 팀 캘린더", domain: "www.raumsocialclub.co.kr", names: { [ADMIN]: "김매니저", [OWNER]: "대표" }, now: new Date("2026-12-08T00:00:00.000Z") },
     );
     expect(ics.startsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n")).toBe(true);
     expect(ics).toContain("X-WR-CALNAME:RSC 팀 캘린더");
@@ -221,7 +232,7 @@ describe("구글 캘린더 구독 (ICS)", () => {
     expect(ics).toContain("DTSTART:20261210T050000Z\r\nDTEND:20261210T060000Z");
     expect(ics).toContain("SUMMARY:[상담] 홍길동 님 상담\\; 1차\\, 대면");
     expect(ics).toContain("LOCATION:RSC 라운지");
-    expect(ics).toContain("DESCRIPTION:담당: 김매니저");
+    expect(ics).toContain("DESCRIPTION:담당: 김매니저\\n참석: 대표");
     expect(ics).toContain("DTSTART;VALUE=DATE:20261210\r\nDTEND;VALUE=DATE:20261212");
     expect(ics).toContain("DESCRIPTION:줄1\\n줄2");
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
