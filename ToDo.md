@@ -202,7 +202,8 @@
   - 구글 캘린더 구독(ICS): DB `calendar_feed_tokens`(토큰 1행, 관리자 읽기 · 주관리자 쓰기 RLS, 마이그레이션 `calendar_feed_tokens` 적용 완료) · `GET/POST /api/admin/calendar/feed`(주소 읽기 / 주관리자 발급·재발급, admin_logs `calendar.feed.rotate`) · `GET /api/calendar/feed.ics?key=`(service role 로 토큰 대조, IP 당 10분 60회, 오늘 −6개월~+12개월, `lib/calendar/ics.ts buildIcs`: UTC 시각 · 종일은 DATE(종료 다음 날) · 이스케이프 · 70자 접기 · 담당자 설명 · 소식 글 행사 포함, `Cache-Control: private, no-store`). 화면 「구글 캘린더 구독」 모달: 주소 복사 · 등록 순서 안내 · 주관리자만 「구독 링크 만들기 / 새 링크로 바꾸기」(재발급 시 옛 링크 즉시 차단). 주소를 아는 사람은 로그인 없이 일정 제목을 읽을 수 있다는 경고 문구.
   - 테스트 `tests/calendar.test.ts` 20개(ICS · 글 합치기 · 링크 · 토큰 발급 권한 · 피드 404/200) — 총 323 통과. tsc · eslint 통과. 로컬 목 백엔드 + Playwright: 월 보기(📰 행사) · 구독 모달 · 미리 채워진 등록 창 · 대시보드 카드 스크린샷, 콘솔 오류 0.
 - [x] 3차 (2026-12-08, 사용자 「참석자 추가」): `calendar_events.attendee_ids uuid[]`(마이그레이션 `calendar_events_attendees` 적용) — 담당자 외에 함께하는 관리자 여러 명(최대 20, 중복 제거, 담당자·참석자 모두 활동 중인 관리자인지 `missingTeammates` 로 검증). 등록/수정 창의 「참석자」 칩(담당자로 고른 사람은 목록에서 빠짐), 날짜별 목록·대시보드에 「참석 …」 표시, 주 보기 칩에 「+N명」, 팀원 필터는 담당 또는 참석 모두 매칭, ICS 설명에 「참석: …」. 테스트 +1(총 324) · tsc · eslint · 로컬 스크린샷 확인.
-- 사용자 확인: 스테이징에서 일정 등록(참석자 포함) → 다른 관리자 계정에서 보이는지, 주관리자로 「구독 링크 만들기」 → 구글 캘린더 「URL로 추가」. 확인 후 「배포해」.
+- [x] 운영 배포 (2026-12-08, 2f5e1c0 · dpl_6Jp1whGeqBPvN4JaYqAq1hTx5BvZ, 사용자 「배포해」) — CI 통과 확인 후 같은 커밋. DB 는 마이그레이션 3건(team_calendar_events · calendar_feed_tokens · calendar_events_attendees) 이미 적용. 운영 확인: /admin/calendar 비로그인 → 로그인 화면, /api/admin/calendar 비로그인 403, /api/calendar/feed.ics 잘못된 key 404, robots.txt 정상.
+- 사용자 할 일: 주관리자로 /admin/calendar → 「구글 캘린더 구독」 → 「구독 링크 만들기」 → 팀원에게 주소 공유 → 각자 구글 캘린더 「URL로 추가」.
 
 ## M30. 검색엔진 등록 — 구글 서치콘솔 · 네이버 서치어드바이저 소유 확인, 운영 사이트 주소를 실도메인으로 (사용자 요청, 2026-12-07)
 - [x] 소유 확인 코드는 코드 수정 없이 어드민 `/admin/seo` 「검색엔진 소유 확인」(`seo.verify`)에 content 값만 저장(사용자). 네이버는 처음에 `<meta …>` 태그 전체를 넣어 「메타태그를 찾을 수 없습니다」 → 값만 넣도록 안내해 해결. 운영 홈 `<head>` 에 `google-site-verification` · `naver-site-verification` 두 태그 확인.
