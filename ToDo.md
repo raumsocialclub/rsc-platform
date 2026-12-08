@@ -192,6 +192,7 @@
 ## M32. 파비콘 교체 — RSC 엠블럼(올리브 배경, 흰 RSC 모노그램) (사용자 요청, 2026-12-08)
 - [x] 사용자가 올린 512×512 PNG 한 장에서 `public/favicon.ico`(16·32·48 PNG 압축 항목) · `favicon-48.png` · `favicon-192.png` · `favicon-512.png` · `apple-touch-icon.png`(180) 생성(sharp). 옛 `app/favicon.ico`(흰 바탕 구버전) 삭제 — Next 가 자동으로 내던 /favicon.ico 와 public 파일이 겹치지 않도록.
 - [x] `app/layout.tsx` 메타데이터 `icons`(icon 4종 · apple · shortcut) → 모든 페이지 `<head>` 에 링크 6개. 로컬 확인: 링크 렌더 · 5개 파일 모두 200 과 올바른 content-type. tsc · eslint 통과. 웹 매니페스트(PWA 설치 이름·색)는 요청 범위 밖이라 넣지 않음.
+- [x] 프로덕션 배포 (사용자 「배포해」): 00b5d76 · dpl_J7MkbcdpTwBNnTYxBykKbsB1EGGk → www.raumsocialclub.co.kr. 확인: favicon.ico(image/vnd.microsoft.icon) · favicon-192.png · apple-touch-icon.png 200, <head> 링크 렌더.
 
 ## M31. 팀 캘린더 — /admin/calendar, 미팅 · 고객 상담 · 내부 행사 일정을 팀원 모두가 한 화면에서 (사용자 요청, 2026-12-08)
 - [x] DB `calendar_events`(kind meeting/consult/event · title · starts_at/ends_at · all_day · assignee_id → members · location · memo · created_by · updated_at 트리거 · `ends_at >= starts_at` 체크 · 관리자 RLS). `SCHEMA.sql` 반영. 운영 DB 마이그레이션 `team_calendar_events` 적용 완료(2026-12-08, 사용자 승인).
