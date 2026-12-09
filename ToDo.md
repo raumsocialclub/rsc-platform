@@ -189,6 +189,9 @@
 - [x] 운영 배포 (2026-11-25, 4704784 · dpl_5i3nqEWv2ajzqZ6PAXDX83P982da) — /news 카드 「프로그램 일정」+행사 일자/Coming soon·참여하기, 상세 참여하기, /match-check?event= 첫 화면, 홈·어드민 진입 200 확인
 - [ ] 후속 후보: 참석 확정 문자/알림톡 자동 안내(유료 발송), 행사 정원·마감 인원, 휴대폰 본인확인(인증번호) 후 빠른 신청, 대시보드 「참여 신청」 카드.
 
+## M35. 어드민 개발 가이드 문서 (사용자 요청, 2026-12-09)
+- [x] `docs/admin-dev-guide.md`: 다른 클로드 코드가 바로 참고해 /admin 을 확장할 수 있도록 요청 흐름(proxy → layout → page → View → API), 권한 모델(owner/admin · is_admin()/is_owner() RLS · requireAdmin/requireOwner · 초대/재설정), 폴더 지도, 화면 패턴(page · View · Filter · Detail · RowActions · 사이드바 · ui.tsx), API 템플릿과 응답 규칙, 활동 로그 action 목록, CMS/설정/SEO 편집기 구조, DB 변경 규칙, 테스트 패턴(fakeDb · vi.mock), 새 메뉴 추가 체크리스트, 금지 목록, 로컬 확인법을 정리. 참고 프롬프트 docs/new-service-prompt.md 와 짝.
+
 ## M34. 새 서비스 개설용 클로드 코드 프롬프트 (사용자 요청, 2026-12-09)
 - [x] `docs/new-service-prompt.md`: 이 사이트와 같은 스택·폴더 구조·설계 패턴(CMS 기본값+DB 덮어쓰기, 설정·SEO 문서, owner/admin 권한·RLS, 요청 제한, 관리자 로그, KST)·디자인 규칙·보안 규칙·작업 방식(한국어 보고·체크리스트·staging 푸시·「배포해」·무료 플랜)·마일스톤 순서·환경변수를 담은 프롬프트. `[대괄호]` 만 새 서비스에 맞게 바꿔 새 세션 첫 메시지로 붙여 넣는다.
 
