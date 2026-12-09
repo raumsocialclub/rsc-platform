@@ -192,7 +192,8 @@
 ## M33. 페이스북(메타) 도메인 인증 메타태그 (사용자 요청, 2026-12-09)
 - [x] `seo.verify` 문서에 `facebook` 필드 추가(어드민 SEO 설정 → 검색엔진 소유 확인). 기본값으로 메타 비즈니스에서 받은 코드를 코드에 넣어 DB 수정 없이 배포 즉시 적용, 어드민 값이 있으면 그 값 우선(mergeDoc).
 - [x] `app/layout.tsx` verification.other 에 `facebook-domain-verification` 추가 → 모든 페이지 `<head>` 서버 렌더. 어드민 현재 상태에 「페이스북(메타) 도메인 인증」 행. tests/seoVerify.test.ts(3). 로컬 렌더 확인.
-- [ ] 사용자 할 일: 프로덕션 배포 뒤 메타 비즈니스에서 「Verify domain」 클릭(최대 72시간).
+- [x] 프로덕션 배포 (사용자 「배포해」): af192cd · dpl_BXfDsneMjPP8WmAcxkMNt2sxGcxG → www.raumsocialclub.co.kr. 실서버 head 에 google · naver · facebook 확인 태그 3개 렌더 확인, http://raumsocialclub.co.kr/ → www 308.
+- [ ] 사용자 할 일: 메타 비즈니스에서 「Verify domain」 클릭(최대 72시간).
 
 ## M32. 파비콘 교체 — RSC 엠블럼(올리브 배경, 흰 RSC 모노그램) (사용자 요청, 2026-12-08)
 - [x] 사용자가 올린 512×512 PNG 한 장에서 `public/favicon.ico`(16·32·48 PNG 압축 항목) · `favicon-48.png` · `favicon-192.png` · `favicon-512.png` · `apple-touch-icon.png`(180) 생성(sharp). 옛 `app/favicon.ico`(흰 바탕 구버전) 삭제 — Next 가 자동으로 내던 /favicon.ico 와 public 파일이 겹치지 않도록.
