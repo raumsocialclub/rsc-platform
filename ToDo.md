@@ -189,6 +189,11 @@
 - [x] 운영 배포 (2026-11-25, 4704784 · dpl_5i3nqEWv2ajzqZ6PAXDX83P982da) — /news 카드 「프로그램 일정」+행사 일자/Coming soon·참여하기, 상세 참여하기, /match-check?event= 첫 화면, 홈·어드민 진입 200 확인
 - [ ] 후속 후보: 참석 확정 문자/알림톡 자동 안내(유료 발송), 행사 정원·마감 인원, 휴대폰 본인확인(인증번호) 후 빠른 신청, 대시보드 「참여 신청」 카드.
 
+## M33. 페이스북(메타) 도메인 인증 메타태그 (사용자 요청, 2026-12-09)
+- [x] `seo.verify` 문서에 `facebook` 필드 추가(어드민 SEO 설정 → 검색엔진 소유 확인). 기본값으로 메타 비즈니스에서 받은 코드를 코드에 넣어 DB 수정 없이 배포 즉시 적용, 어드민 값이 있으면 그 값 우선(mergeDoc).
+- [x] `app/layout.tsx` verification.other 에 `facebook-domain-verification` 추가 → 모든 페이지 `<head>` 서버 렌더. 어드민 현재 상태에 「페이스북(메타) 도메인 인증」 행. tests/seoVerify.test.ts(3). 로컬 렌더 확인.
+- [ ] 사용자 할 일: 프로덕션 배포 뒤 메타 비즈니스에서 「Verify domain」 클릭(최대 72시간).
+
 ## M32. 파비콘 교체 — RSC 엠블럼(올리브 배경, 흰 RSC 모노그램) (사용자 요청, 2026-12-08)
 - [x] 사용자가 올린 512×512 PNG 한 장에서 `public/favicon.ico`(16·32·48 PNG 압축 항목) · `favicon-48.png` · `favicon-192.png` · `favicon-512.png` · `apple-touch-icon.png`(180) 생성(sharp). 옛 `app/favicon.ico`(흰 바탕 구버전) 삭제 — Next 가 자동으로 내던 /favicon.ico 와 public 파일이 겹치지 않도록.
 - [x] `app/layout.tsx` 메타데이터 `icons`(icon 4종 · apple · shortcut) → 모든 페이지 `<head>` 에 링크 6개. 로컬 확인: 링크 렌더 · 5개 파일 모두 200 과 올바른 content-type. tsc · eslint 통과. 웹 매니페스트(PWA 설치 이름·색)는 요청 범위 밖이라 넣지 않음.

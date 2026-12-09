@@ -3,7 +3,7 @@ import type { DocDef } from "@/lib/cms/schema";
 /**
  * SEO · GEO 설정 (M11). site_content 에 'seo.*' 문서로 저장되고 /admin/seo 에서 편집한다.
  * - seo.global : 검색 노출 스위치(기본 꺼짐), 제목 뒤 브랜드명, 기본 설명, 대표 이미지(OG)
- * - seo.verify : 구글 서치콘솔 · 네이버 서치어드바이저 소유 확인 코드
+ * - seo.verify : 구글 서치콘솔 · 네이버 서치어드바이저 · 페이스북(메타) 도메인 소유 확인 코드
  * - seo.ai     : AI 크롤러 허용(기본 켜짐), llms.txt 본문
  * - seo.org    : 구조화 데이터(조직 · 사업장) 정보
  * - seo.<page> : 페이지별 제목 · 설명 · 대표 이미지 · 검색 제외
@@ -82,9 +82,14 @@ export const SEO_DOCS: DocDef[] = [
     id: "seo.verify",
     page: "seo",
     label: "검색엔진 소유 확인",
-    description: "실도메인을 연결한 뒤 구글 서치콘솔 · 네이버 서치어드바이저에서 받은 'HTML 태그' 의 content 값만 붙여 넣습니다. 저장하면 모든 페이지에 확인 태그가 들어갑니다.",
-    fields: [t("google", "구글 서치콘솔 확인 코드", "<meta name=\"google-site-verification\" content=\"여기값\"> 의 여기값"), t("naver", "네이버 서치어드바이저 확인 코드", "<meta name=\"naver-site-verification\" content=\"여기값\"> 의 여기값")],
-    defaults: { google: "", naver: "" },
+    description: "실도메인을 연결한 뒤 구글 서치콘솔 · 네이버 서치어드바이저 · 페이스북(메타 비즈니스) 도메인 인증에서 받은 'HTML 태그' 의 content 값만 붙여 넣습니다. 저장하면 모든 페이지에 확인 태그가 들어갑니다.",
+    fields: [
+      t("google", "구글 서치콘솔 확인 코드", "<meta name=\"google-site-verification\" content=\"여기값\"> 의 여기값"),
+      t("naver", "네이버 서치어드바이저 확인 코드", "<meta name=\"naver-site-verification\" content=\"여기값\"> 의 여기값"),
+      t("facebook", "페이스북(메타) 도메인 인증 코드", "<meta name=\"facebook-domain-verification\" content=\"여기값\"> 의 여기값. 메타 비즈니스 → 브랜드 안전 및 적합성 → 도메인"),
+    ],
+    // facebook 기본값: 2026-12-09 메타 비즈니스에서 받은 코드. 어드민에서 바꾸면 그 값이 우선한다
+    defaults: { google: "", naver: "", facebook: "eqq17nwogq20hbauqj5crufnbb0lea" },
   },
   {
     id: "seo.ai",

@@ -34,6 +34,7 @@ export default async function AdminSeoPage() {
     ["AI 크롤러", seo.aiCrawlers ? "허용 (GPTBot · ClaudeBot · PerplexityBot · Google-Extended …)" : "차단"],
     ["구글 소유 확인", seo.google ? "코드 등록됨" : "미등록 (실도메인 연결 후)"],
     ["네이버 소유 확인", seo.naver ? "코드 등록됨" : "미등록 (실도메인 연결 후)"],
+    ["페이스북(메타) 도메인 인증", seo.facebook ? "코드 등록됨" : "미등록"],
     ["사이트 주소", base],
     ["발행된 소식", `${postCount ?? 0}건 (사이트맵·llms.txt 에 자동 포함)`],
   ];

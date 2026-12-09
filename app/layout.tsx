@@ -40,7 +40,10 @@ export async function generateMetadata(): Promise<Metadata> {
       shortcut: ["/favicon.ico"],
     },
     robots: robotsFor(seo.indexing),
-    verification: { google: seo.google || undefined, other: seo.naver ? { "naver-site-verification": seo.naver } : undefined },
+    verification: {
+      google: seo.google || undefined,
+      other: { ...(seo.naver ? { "naver-site-verification": seo.naver } : {}), ...(seo.facebook ? { "facebook-domain-verification": seo.facebook } : {}) },
+    },
     openGraph: { type: "website", locale: "ko_KR", siteName, title: siteName, description: seo.defaultDescription, images: image ? [{ url: image, width: 1200, height: 630, alt: siteName }] : undefined },
     twitter: { card: "summary_large_image", title: siteName, description: seo.defaultDescription, images: image ? [image] : undefined },
     formatDetection: { telephone: false },

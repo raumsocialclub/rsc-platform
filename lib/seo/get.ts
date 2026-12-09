@@ -8,7 +8,7 @@ export function siteUrl(): string {
   return raw.replace(/\/+$/, "");
 }
 
-export type SeoGlobal = { indexing: boolean; titleSuffix: string; defaultDescription: string; keywords: string; ogImage: string; google: string; naver: string; aiCrawlers: boolean; llmsText: string };
+export type SeoGlobal = { indexing: boolean; titleSuffix: string; defaultDescription: string; keywords: string; ogImage: string; google: string; naver: string; facebook: string; aiCrawlers: boolean; llmsText: string };
 
 /** seo.global + seo.verify + seo.ai 를 한 객체로 */
 export async function getSeo(): Promise<SeoGlobal> {
@@ -21,6 +21,7 @@ export async function getSeo(): Promise<SeoGlobal> {
     ogImage: s(g, "ogImage") || DEFAULT_OG_IMAGE,
     google: s(v, "google").trim(),
     naver: s(v, "naver").trim(),
+    facebook: s(v, "facebook").trim(),
     aiCrawlers: a.aiCrawlers !== false,
     llmsText: s(a, "llmsText"),
   };
