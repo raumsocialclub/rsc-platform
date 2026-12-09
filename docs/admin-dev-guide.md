@@ -244,7 +244,7 @@ it("비관리자는 403, 관리자는 저장하고 로그를 남긴다", async (
 ```
 - 외부 서비스는 절대 호출하지 않는다(`tests/helpers/setup.ts` 가 메일·알림·설정을 mock). 가상 데이터만 쓴다.
 - 반드시 테스트할 것: 권한(비관리자 403, 부관리자 vs 주관리자), 입력 검증(400), 본인 보호, 상태 전이, 금액·환불 계산, CSV 열 순서·이스케이프, KST 날짜 계산, `mergeDoc` 기본값.
-- `fakeDb` 가 지원하는 연산: select/eq/neq/in/is/ilike/gte/gt/lte/lt/or/order/limit/range/maybeSingle/single/count, insert/update/upsert/delete(`calls` 에 기록), `rpc.handlers`, `auth` 관리 호출. 없는 연산이 필요하면 헬퍼를 확장한다.
+- `fakeDb` 가 지원하는 연산: select(count·head 포함)/eq/neq/in/is/ilike/gte/gt/lte/lt/order/limit/range/maybeSingle/single, insert/update/upsert/delete(`calls` 에 기록), `rpc.handlers`, `auth` 관리 호출. `.or()` 같은 없는 연산이 필요하면 헬퍼를 확장한다(사이드바 배지 count 쿼리의 `or` 는 layout 에만 있어 테스트 대상이 아니다).
 - 실행: `npm run lint && npm run typecheck && npm test`(= `npm run check`). CI 가 모든 push 에서 같은 검사를 돌린다.
 
 ---
