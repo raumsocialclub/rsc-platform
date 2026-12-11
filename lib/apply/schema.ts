@@ -87,7 +87,7 @@ export const STEPS: Step[] = [
   {
     key: "job", title: "직업",
     fields: [
-      { key: "jobCategory", label: "직업", type: "select", options: [...JOB_OPTIONS] }, // 상담 신청(/fit-check)과 같은 9종 (2026-11-12). 이전의 직업 자유 입력·기타직업 칸은 뺐다
+      { key: "jobCategory", label: "직업", type: "select", options: [...JOB_OPTIONS] }, // 상담 신청(/fit-check)과 같은 10종 (2026-11-12, 2026-12-11 사업가·경영 2세 분리). 이전의 직업 자유 입력·기타직업 칸은 뺐다
       { key: "employment", label: "고용형태", type: "radio", options: EMPLOYMENT, other: true },
       { key: "workType", label: "근무형태", type: "radio", options: ["일반근무", "교대근무", "재택근무", "자율근무", "파트타임"] },
       { key: "salary", label: "연봉(세전)", type: "number", unit: "원", placeholder: "연봉(세전)을 입력해 주세요" },

@@ -20,7 +20,7 @@ const POSTS = [
 ];
 const req = (url: string, body: unknown) => new Request(`https://test.example${url}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 /** 2026-12-02 연 소득·자산·사진이 필수가 되어 fixture 에 함께 넣는다 */
-const base = { name: "김라움", gender: "여성", birth: "1990.05.20", marital: "미혼", homeSido: "서울특별시", income: "6000", assets: "1억 ~ 3억", phone: "01012345678" };
+const base = { name: "김라움", gender: "여성", birth: "1990.05.20", marital: "미혼", homeSido: "서울특별시", income: "6000", assets: "1억 ~ 5억", phone: "01012345678" };
 const PHOTOS = ["inbox/123e4567-e89b-12d3-a456-426614174000/photo.jpg"];
 const row = (answers: Record<string, unknown>, extra: Partial<InquiryRow> = {}): InquiryRow => ({ id: "i1", name: "김라움", phone: "010-1234-5678", email: null, result_type: null, status: "pending", memo: null, created_at: "2026-11-25T01:00:00Z", answers: answers as InquiryRow["answers"], ...extra });
 

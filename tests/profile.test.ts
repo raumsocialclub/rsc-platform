@@ -3,8 +3,11 @@ import { EDUCATION_OPTIONS, JOB_OPTIONS, REGION_OPTIONS, profileRows, residenceL
 
 /** 상담 신청 추가 항목(직업·학력·거주지) 선택지와 어드민 표시 */
 describe("상담 신청 직업·학력·거주지 선택지", () => {
-  it("직업 9종 · 학력 10종 · 시/도 15종(충청·전라·경상은 남북 합침, 해외 포함)이고 중복이 없다", () => {
-    expect(JOB_OPTIONS.length).toBe(9);
+  it("직업 10종(2026-12-11 사업가·경영 2세 분리) · 학력 10종 · 시/도 15종(충청·전라·경상은 남북 합침, 해외 포함)이고 중복이 없다", () => {
+    expect(JOB_OPTIONS.length).toBe(10);
+    expect(JOB_OPTIONS).toContain("사업가");
+    expect(JOB_OPTIONS).toContain("경영 2세");
+    expect(JOB_OPTIONS).not.toContain("사업가 · 경영 2세");
     expect(EDUCATION_OPTIONS.length).toBe(10);
     expect(REGION_OPTIONS.length).toBe(15);
     expect(JOB_OPTIONS[0]).toBe("대기업");

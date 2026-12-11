@@ -44,6 +44,10 @@ export type Question = {
   label: string;
   /** 선택지 아래 덧붙는 짧은 입력칸 (예: 「알게 된 경로」 아래 초대코드). 답은 answers[extra.key] 에 따로 저장되고 어드민 상세에 label 로 보인다 (2026-11-20) */
   extra?: { key: string; label: string; title: string; placeholder?: string; max?: number; normalize?: (s: string) => string };
+  /** number 한 화면에 두 질문 (2026-12-11 연 소득 · 연 매출): 첫 칸 위 질문 문구 */
+  fieldTitle?: string;
+  /** number 한 화면의 둘째 질문·입력칸. 답은 answers[pair.key] 에 따로 저장. required 면 둘 중 하나만 적어도 통과 */
+  pair?: { key: string; title: string; placeholder?: string; unit?: string; label: string; requiredMessage: string };
 };
 
 /** 초대코드 입력 정리: 대문자, 공백 제거, 영문·숫자·하이픈만 */
@@ -51,8 +55,8 @@ export const normalizeInviteCode = (s: string) => s.toUpperCase().replace(/\s+/g
 export const INVITE_CODE_EXTRA: NonNullable<Question["extra"]> = { key: "inviteCode", label: "초대코드", title: "초대코드가 있다면 입력해주세요.", placeholder: "예) RSC-AB12-CD34", max: 20, normalize: normalizeInviteCode };
 
 export const EMPLOYMENT_OPTIONS = ["정규직", "계약직", "개인사업자 (대표)", "법인사업자 (대표)", "프리랜서", "가업승계", "위촉직", "기타"];
-/** 2026-12-02 자산이 필수가 되면서 「답하고 싶지 않음」 선택지 제거 (사용자 요청) */
-export const ASSET_OPTIONS = ["5천만원 미만", "5천만원 ~ 1억", "1억 ~ 3억", "3억 ~ 5억", "5억 ~ 10억", "10억 ~ 30억", "30억 이상"];
+/** 2026-12-02 자산이 필수가 되면서 「답하고 싶지 않음」 선택지 제거. 2026-12-11 사용자 요청으로 구간 변경(1억 미만 ~ 500억 이상 8단계). 옛 값(「1억 ~ 3억」 등)은 저장된 그대로 표시된다 */
+export const ASSET_OPTIONS = ["1억 미만", "1억 ~ 5억", "5억 ~ 10억", "10억 ~ 50억", "50억 ~ 100억", "100억 ~ 300억", "300억 ~ 500억", "500억 이상"];
 export const LOOK_OPTIONS = ["매우 매력적", "매력적", "약간 매력적", "호감형", "평범함", "약간 평균 이하"];
 /** 싱글 멤버와의 만남에서 중요하게 생각하는 항목 (2026-11-18 사용자 확정 14개, 버튼 문구 → 설명) */
 export const PRIORITY_DESC: Record<string, string> = {
@@ -96,7 +100,9 @@ export const QUESTIONS: Question[] = [
   { key: "jobCategory", type: "single", title: "직업 분야를 선택해주세요.", options: [...JOB_OPTIONS], layout: "grid2", label: "직업" },
   { key: "jobDetail", type: "text", title: "직업이 어떻게 되시나요?", sub: "예) 간호사, 변호사, 마케터", placeholder: "예) 간호사", max: 60, label: "직업 상세" },
   { key: "employment", type: "single", title: "고용형태가 어떻게 되세요?", options: EMPLOYMENT_OPTIONS, label: "고용형태" },
-  { key: "income", type: "number", title: "연 소득을 숫자로 적어주세요.", sub: "예) 5000 (단위 만원, 세전)", placeholder: "예) 5000", unit: "만원", required: true, label: "연 소득(만원)" },
+  // 2026-12-11 사용자 요청: 연 소득 · 연 매출을 한 화면에 (해당하는 곳에 적기, 둘 중 하나는 필수)
+  { key: "income", type: "number", title: "연 소득 · 연 매출을 숫자로 적어주세요.", sub: "해당하는 곳에 적어주세요. 직장인·전문직은 연 소득, 사업가·자영업자는 연 매출 (단위 만원, 세전). 둘 다 해당하면 둘 다 적어도 돼요.", fieldTitle: "연 소득을 숫자로 적어주세요.", placeholder: "예) 5000", unit: "만원", required: true, label: "연 소득(만원)",
+    pair: { key: "revenue", title: "연 매출을 숫자로 적어주세요.", placeholder: "예) 120000", unit: "만원", label: "연 매출(만원)", requiredMessage: "연 소득 또는 연 매출 중 하나는 꼭 적어 주세요." } },
   { key: "assets", type: "single", title: "본인이 보유한 총 자산 규모를 선택해주세요.", sub: "부채를 제외한 유동자산(현금·예금·주식) + 부동산·차량 등", options: ASSET_OPTIONS, required: true, label: "본인 자산" },
   { key: "look", type: "single", title: "본인이 생각하는 본인의 외모 점수를 알려주세요.", options: LOOK_OPTIONS, label: "외모 자기평가" },
   { key: "mbti", type: "single", title: "MBTI를 아신다면 알려주세요.", options: MBTI, layout: "grid4", label: "MBTI" },
@@ -111,7 +117,9 @@ export const QUESTIONS: Question[] = [
   { key: "phone", type: "tel", title: "마지막으로, 연락받을 휴대폰 번호를 알려주세요.", sub: "담당 매니저가 이 번호로 연락드려요. 입력한 내용은 지금까지 전송되지 않았고, 아래 동의 후 제출할 때 한 번에 보내져요.", placeholder: "010-0000-0000", required: true, label: "휴대폰 번호" },
 ];
 
-export const QUESTION_BY_KEY: Record<string, Question> = Object.fromEntries(QUESTIONS.map((q) => [q.key, q]));
+/** pair 둘째 칸을 number 문항처럼 다루기 위한 가짜 Question (표시·정제용) */
+const pairAsQuestion = (q: Question): Question | null => (q.pair ? { key: q.pair.key, type: "number", title: q.pair.title, placeholder: q.pair.placeholder, unit: q.pair.unit, label: q.pair.label } : null);
+export const QUESTION_BY_KEY: Record<string, Question> = Object.fromEntries(QUESTIONS.flatMap((q) => { const pq = pairAsQuestion(q); return pq ? [[q.key, q], [pq.key, pq]] : [[q.key, q]]; }));
 export const REQUIRED_KEYS = QUESTIONS.filter((q) => q.required).map((q) => q.key);
 /** 사진 화면이 필수인지 — 사진은 answers 가 아니라 photos 경로 배열로 오므로 서버가 장수(1장 이상)로 따로 확인한다 */
 export const PHOTO_REQUIRED = QUESTIONS.some((q) => q.type === "photo" && q.required);
@@ -173,7 +181,9 @@ export function flattenMatchAnswers(answers: MatchAnswers): { key: string; label
   for (const q of QUESTIONS) {
     if (SEPARATE.has(q.key)) continue;
     const answer = displayMatchAnswer(q, answers);
-    if (answer) out.push({ key: q.key, label: q.label, question: q.title, answer });
+    if (answer) out.push({ key: q.key, label: q.label, question: q.fieldTitle ?? q.title, answer });
+    const pq = pairAsQuestion(q);
+    if (pq) { const pa = displayMatchAnswer(pq, answers); if (pa) out.push({ key: pq.key, label: pq.label, question: pq.title, answer: pa }); }
     const ex = q.extra ? String(answers[q.extra.key] ?? "").trim() : "";
     if (q.extra && ex) out.push({ key: q.extra.key, label: q.extra.label, question: q.extra.title, answer: ex });
   }
@@ -190,6 +200,10 @@ export function sanitizeMatchAnswers(input: unknown): MatchAnswers {
     if (q.extra && typeof src[q.extra.key] === "string") {
       const ex = (q.extra.normalize ?? ((x: string) => x.trim()))(src[q.extra.key] as string).slice(0, q.extra.max ?? 40);
       if (ex) out[q.extra.key] = ex;
+    }
+    if (q.pair && typeof src[q.pair.key] === "string") {
+      const pv = (src[q.pair.key] as string).trim().slice(0, 20);
+      if (/^\d{1,9}(\.\d{1,2})?$/.test(pv)) out[q.pair.key] = pv;
     }
     const raw = src[q.key];
     const max = q.max ?? (q.type === "textarea" ? 1000 : 200);
@@ -217,7 +231,9 @@ export function missingMatchRequired(answers: MatchAnswers): Question | null {
   for (const key of REQUIRED_KEYS) {
     if (QUESTION_BY_KEY[key].type === "photo") continue;
     const v = answers[key];
-    if (Array.isArray(v) ? v.length === 0 : !String(v ?? "").trim()) return QUESTION_BY_KEY[key];
+    const q = QUESTION_BY_KEY[key];
+    const pairFilled = !!q.pair && !!String(answers[q.pair.key] ?? "").trim();
+    if ((Array.isArray(v) ? v.length === 0 : !String(v ?? "").trim()) && !pairFilled) return QUESTION_BY_KEY[key];
     if (isBlockedAnswer(QUESTION_BY_KEY[key], v)) return QUESTION_BY_KEY[key];
   }
   return null;

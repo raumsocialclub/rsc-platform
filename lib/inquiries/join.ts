@@ -91,7 +91,7 @@ export function profileCard(r: InquiryRow & { approved_at?: string | null }): Pr
   const sections: CardSection[] = [
     { title: "기본 정보", rows: [...row("성별", val(m, "gender")), ...row("생년월일", val(m, "birth")), ...row("혼인 상태", val(m, "marital")), ...row("자녀 유무", val(m, "children")), ...row("키", val(m, "height")), ...row("체중", val(m, "weight")), ...row("MBTI", val(m, "mbti"))] },
     { title: "거주 · 활동", rows: [...row("거주지역", home), ...row("활동 가능 지역", active)] },
-    { title: "학력 · 직업 · 경제", rows: [...row("학력", val(m, "education")), ...row("대학명", val(m, "univName")), ...row("직업", val(m, "jobCategory")), ...row("직업 상세", val(m, "jobDetail")), ...row("고용형태", val(m, "employment")), ...row("연 소득", val(m, "income")), ...row("본인 자산", val(m, "assets"))] },
+    { title: "학력 · 직업 · 경제", rows: [...row("학력", val(m, "education")), ...row("대학명", val(m, "univName")), ...row("직업", val(m, "jobCategory")), ...row("직업 상세", val(m, "jobDetail")), ...row("고용형태", val(m, "employment")), ...row("연 소득", val(m, "income")), ...row("연 매출", val(m, "revenue")), ...row("본인 자산", val(m, "assets"))] },
     { title: "생활", rows: [...row("흡연", val(m, "smoking")), ...row("주량", val(m, "drinking")), ...row("외모 자기평가", val(m, "look")), ...row("종교 (민감정보)", val(m, "religion")), ...row("신체적 특이사항 (민감정보)", val(m, "health"))] },
     { title: "만남에서 중요하게 생각하는 항목", rows: pri.map((p, i) => ({ label: `${i + 1}순위`, value: PRIORITY_DESC[p] ? `${p} — ${PRIORITY_DESC[p]}` : p })) },
     {

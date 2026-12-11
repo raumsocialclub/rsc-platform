@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeDb } from "./helpers/fakeDb";
-import { ASSET_OPTIONS, MARITAL_OPTIONS, PHOTO_REQUIRED, PRIORITY_OPTIONS, QUESTIONS, REQUIRED_KEYS, SENSITIVE_KEYS, ageOf, flattenMatchAnswers, formatBirthInput, isBlockedAnswer, missingMatchRequired, parseBirth, questionTitle, sanitizeMatchAnswers } from "@/lib/match/schema";
+import { ASSET_OPTIONS, MARITAL_OPTIONS, PHOTO_REQUIRED, PRIORITY_OPTIONS, QUESTIONS, QUESTION_BY_KEY, REQUIRED_KEYS, SENSITIVE_KEYS, ageOf, displayMatchAnswer, flattenMatchAnswers, formatBirthInput, isBlockedAnswer, missingMatchRequired, parseBirth, questionTitle, sanitizeMatchAnswers } from "@/lib/match/schema";
 import { isPhotoPath, photoPathFor, photoProblem } from "@/lib/match/photo";
 
 /** 프로필 진단(/match-check, 1:1 매칭 DB 수집): 문항 정의 · 정제 · 저장. 전부 가상 데이터 */
@@ -12,7 +12,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 }));
 
 const post = (body: Record<string, unknown>) => new Request("https://test.example/api/match", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-const base = { name: "김라움", gender: "여성", birth: "1990.05.20", marital: "미혼", homeSido: "서울특별시", income: "6000", assets: "1억 ~ 3억", phone: "01012345678" };
+const base = { name: "김라움", gender: "여성", birth: "1990.05.20", marital: "미혼", homeSido: "서울특별시", income: "6000", assets: "1억 ~ 5억", phone: "01012345678" };
 const PHOTO = "inbox/123e4567-e89b-12d3-a456-426614174000/photo.jpg";
 
 describe("문항 정의", () => {
@@ -92,7 +92,29 @@ describe("정제·평탄화", () => {
     expect(rows[1].answer).toMatch(/^1990-05-20 \(만 \d+세\)$/);
     expect(rows[4].answer).toBe("165cm");
     expect(rows[5].answer).toBe("6,000만원");
-    expect(rows[6].answer).toBe("1억 ~ 3억");
+    expect(rows[6].answer).toBe("1억 ~ 5억");
+  });
+  it("2026-12-11: 자산 8구간(1억 미만 ~ 500억 이상), 옛 구간은 새 제출에서 거절", () => {
+    expect(ASSET_OPTIONS).toEqual(["1억 미만", "1억 ~ 5억", "5억 ~ 10억", "10억 ~ 50억", "50억 ~ 100억", "100억 ~ 300억", "300억 ~ 500억", "500억 이상"]);
+    expect(sanitizeMatchAnswers({ ...base, assets: "1억 ~ 3억" }).assets).toBeUndefined();
+    expect(sanitizeMatchAnswers({ ...base, assets: "500억 이상" }).assets).toBe("500억 이상");
+  });
+  it("2026-12-11: 연 소득 · 연 매출 한 화면 — 둘 중 하나만 적어도 필수 통과, 둘 다 숫자만, 평탄화·어드민 표시에 연 매출 행", () => {
+    const q = QUESTIONS.find((x) => x.key === "income")!;
+    expect(q.pair?.key).toBe("revenue");
+    expect(q.fieldTitle).toBe("연 소득을 숫자로 적어주세요.");
+    expect(q.pair?.title).toBe("연 매출을 숫자로 적어주세요.");
+    const { income: _i, ...noIncome } = base; void _i;
+    expect(missingMatchRequired(sanitizeMatchAnswers({ ...noIncome, revenue: "120000" }))).toBeNull(); // 연 매출만
+    expect(missingMatchRequired(sanitizeMatchAnswers({ ...noIncome, revenue: "abc" }))?.key).toBe("income"); // 숫자가 아니면 비어 있는 것
+    expect(sanitizeMatchAnswers({ ...base, revenue: "12,000" }).revenue).toBeUndefined();
+    expect(sanitizeMatchAnswers({ ...base, revenue: "120000" }).revenue).toBe("120000");
+    const rows = flattenMatchAnswers(sanitizeMatchAnswers({ ...base, revenue: "120000" }));
+    expect(rows.map((r) => [r.key, r.answer])).toContainEqual(["income", "6,000만원"]);
+    expect(rows.map((r) => [r.key, r.label, r.answer])).toContainEqual(["revenue", "연 매출(만원)", "120,000만원"]);
+    expect(rows.find((r) => r.key === "income")?.question).toBe("연 소득을 숫자로 적어주세요.");
+    expect(displayMatchAnswer(QUESTION_BY_KEY.revenue, { revenue: "500" })).toBe("500만원");
+    expect(REQUIRED_KEYS).not.toContain("revenue");
   });
   it("초대코드(2026-11-20): 「알게 된 경로」 아래 덧붙는 입력칸 — 대문자·공백 제거·영문숫자하이픈만, 20자, 평탄화에 「초대코드」로 경로 뒤에 붙는다", () => {
     const q = QUESTIONS.find((x) => x.key === "source")!;
