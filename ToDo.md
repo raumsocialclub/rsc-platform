@@ -194,6 +194,7 @@
 - [x] 연 소득 화면 → 「연 소득 · 연 매출을 숫자로 적어주세요.」 한 화면: 설명문(해당하는 곳에 적기) 아래 「연 소득을 숫자로 적어주세요.」 칸 + 「연 매출을 숫자로 적어주세요.」 칸(answers.revenue, 만원). 둘 중 하나만 적어도 필수 통과, 둘 다 숫자만. 어드민 가입 신청 카드에 「연 매출」 행, 동의 문구·개인정보처리방침 수집 항목에 연 매출 추가.
 - [x] 자산 구간: 1억 미만 · 1억~5억 · 5억~10억 · 10억~50억 · 50억~100억 · 100억~300억 · 300억~500억 · 500억 이상(8단계). 요청의 「100억 이상·300억 이상·500억 이상」은 겹치므로 구간으로 정리 — 사용자 확인 필요.
 - [x] 테스트 329 통과, 로컬 브라우저로 세 화면 확인(스크린샷). 로컬 확인은 http://localhost:3131 로 접속해야 함(127.0.0.1 은 Next 16 dev origin 검사로 클라이언트 스크립트가 막혀 하이드레이션이 안 됨).
+- [x] 프로덕션 배포 (사용자 「배포해」, 2026-12-11): 20792d3 · dpl_CixHBw4LCkBgErFN6ZqowSGpXKnB → www.raumsocialclub.co.kr. 실서버 /match-check 동의 문구에 「연 소득·연 매출」 반영 확인.
 
 ## M35. 어드민 개발 가이드 문서 (사용자 요청, 2026-12-09)
 - [x] `docs/admin-dev-guide.md`: 다른 클로드 코드가 바로 참고해 /admin 을 확장할 수 있도록 요청 흐름(proxy → layout → page → View → API), 권한 모델(owner/admin · is_admin()/is_owner() RLS · requireAdmin/requireOwner · 초대/재설정), 폴더 지도, 화면 패턴(page · View · Filter · Detail · RowActions · 사이드바 · ui.tsx), API 템플릿과 응답 규칙, 활동 로그 action 목록, CMS/설정/SEO 편집기 구조, DB 변경 규칙, 테스트 패턴(fakeDb · vi.mock), 새 메뉴 추가 체크리스트, 금지 목록, 로컬 확인법을 정리. 참고 프롬프트 docs/new-service-prompt.md 와 짝.
