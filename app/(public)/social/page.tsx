@@ -212,7 +212,7 @@ export default async function SocialPage() {
               {stepItems.map((st, i) => {
                 const last = i === stepItems.length - 1;
                 return (
-                  <li key={i} data-reveal style={{ "--d": `${i * 80}ms` } as React.CSSProperties} className={`${last ? "bg-inverseBg text-inverseLabel border border-transparent rounded-ds" : CARD} p-[20px] md:p-[24px] flex gap-[14px] md:block`}>
+                  <li key={i} data-reveal style={{ "--d": `${i * 80}ms` } as React.CSSProperties} className={`${last ? "bg-inverseBg text-inverseLabel border border-transparent rounded-ds" : CARD} ${CARD_HOVER} p-[20px] md:p-[24px] flex gap-[14px] md:block`}>
                     <div className={`t-caption-1 font-semibold flex-none md:mb-[14px] ${last ? "text-inversePrimary" : "text-primary"}`}>STEP {i + 1}</div>
                     <div className="min-w-0">
                       <h3 className={`t-headline-1 md:t-heading-2 mb-[6px] text-pretty ${last ? "text-inverseLabel" : "text-label"}`}>{nowrap(st.title)}</h3>
