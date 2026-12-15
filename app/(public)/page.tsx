@@ -70,11 +70,11 @@ export default async function HomePage() {
             <div className="grid grid-cols-1 gap-[36px] md:grid-cols-2 md:gap-[64px] items-center">
               <div data-reveal>
                 <SectionHead eyebrow={eyebrow(s(about, "label"))} title={s(about, "title")} />
-                <p className={`${BODY} mt-[24px]`}><Txt v={s(about, "lead")} /></p>
+                <p className={`${BODY} mt-[24px]`}><Txt v={s(about, "lead")} breaks="hard" /></p>
                 <blockquote className="hidden md:block mt-[28px] border-l-[3px] border-primary pl-[18px] t-headline-2 text-label text-pretty"><Txt v={s(about, "quote")} /></blockquote>
               </div>
               <div data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
-                <AboutPhoneChat q1={s(about, "q1")} a1={s(about, "p1")} q2={s(about, "q2")} a2={s(about, "p2")} quote={s(about, "quote")} />
+                <AboutPhoneChat q1={s(about, "q1")} a1={s(about, "p1")} a2={s(about, "p2")} quote={s(about, "quote")} />
               </div>
             </div>
           </Container>

@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * 홈 「라움소셜클럽이란」: 아이폰 화면 속 AI 채팅 연출.
- * 화면에 들어오면 질문이 타이핑되고 → 전송 → 답변이 글자 단위로 흘러나온다. 질문 2개 뒤에 인용문 카드로 마무리.
+ * 화면에 들어오면 질문이 타이핑되고 → 전송 → 답변(본문 1 → 잠깐 쉬고 본문 2)이 글자 단위로 흘러나온 뒤 인용문 카드로 마무리.
  * 모두 CSS·JS 로 그리므로 GIF 보다 가볍고 글자가 선명하며, 본문은 CMS(home.about) 값을 그대로 쓴다.
  * prefers-reduced-motion 이면 애니메이션 없이 완성 화면을 보여 준다. 「다시 보기」로 반복.
  */
-export type AboutChatProps = { q1: string; a1: string; q2: string; a2: string; quote: string; placeholder?: string };
+export type AboutChatProps = { q1: string; a1: string; a2: string; quote: string; placeholder?: string };
 
 type Msg = { role: "user" | "ai"; text: string; done: boolean };
 type Phase = "idle" | "typing" | "chat" | "done";
@@ -30,7 +30,7 @@ function Bold({ text }: { text: string }) {
   );
 }
 
-export function AboutPhoneChat({ q1, a1, q2, a2, quote, placeholder = "무엇이든 물어보세요" }: AboutChatProps) {
+export function AboutPhoneChat({ q1, a1, a2, quote, placeholder = "무엇이든 물어보세요" }: AboutChatProps) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [draft, setDraft] = useState("");
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -45,9 +45,9 @@ export function AboutPhoneChat({ q1, a1, q2, a2, quote, placeholder = "무엇이
     setPhase("done");
     setDraft("");
     setThinking(false);
-    setMsgs([{ role: "user", text: q1, done: true }, { role: "ai", text: a1, done: true }, { role: "user", text: q2, done: true }, { role: "ai", text: a2, done: true }]);
+    setMsgs([{ role: "user", text: q1, done: true }, { role: "ai", text: a1, done: true }, { role: "ai", text: a2, done: true }]);
     setShowQuote(true);
-  }, [q1, a1, q2, a2]);
+  }, [q1, a1, a2]);
 
   // 화면에 들어오면 한 번 시작 (다시 보기 = run 증가)
   useEffect(() => {
@@ -61,23 +61,26 @@ export function AboutPhoneChat({ q1, a1, q2, a2, quote, placeholder = "무엇이
       if (reduce) { await sleep(0, c); if (!c.dead) finish(); return; }
       setPhase("idle"); setMsgs([]); setDraft(""); setThinking(false); setShowQuote(false);
       await sleep(700, c); if (c.dead) return;
-      for (const [q, a] of [[q1, a1], [q2, a2]] as const) {
-        setPhase("typing");
-        for (let i = 1; i <= q.length; i++) { setDraft(q.slice(0, i)); await sleep(48, c); if (c.dead) return; }
-        await sleep(420, c); if (c.dead) return;
-        setDraft("");
-        setPhase("chat");
-        setMsgs((m) => [...m, { role: "user", text: q, done: true }]);
-        setThinking(true);
-        await sleep(900, c); if (c.dead) return;
-        setThinking(false);
+      setPhase("typing");
+      for (let i = 1; i <= q1.length; i++) { setDraft(q1.slice(0, i)); await sleep(48, c); if (c.dead) return; }
+      await sleep(420, c); if (c.dead) return;
+      setDraft("");
+      setPhase("chat");
+      setMsgs((m) => [...m, { role: "user", text: q1, done: true }]);
+      setThinking(true);
+      await sleep(900, c); if (c.dead) return;
+      setThinking(false);
+      // 답변은 본문 1 → 짧게 쉬고 → 본문 2 가 같은 답변처럼 이어진다
+      for (const a of [a1, a2]) {
+        if (!a) continue;
         setMsgs((m) => [...m, { role: "ai", text: "", done: false }]);
         for (let i = 1; i <= a.length; i++) {
           setMsgs((m) => { const n = m.slice(); n[n.length - 1] = { role: "ai", text: a.slice(0, i), done: i === a.length }; return n; });
           await sleep(a[i - 1] === "\n" ? 160 : 22, c); if (c.dead) return;
         }
-        await sleep(1100, c); if (c.dead) return;
+        await sleep(700, c); if (c.dead) return;
       }
+      await sleep(500, c); if (c.dead) return;
       setShowQuote(true);
       setPhase("done");
     };
@@ -88,7 +91,7 @@ export function AboutPhoneChat({ q1, a1, q2, a2, quote, placeholder = "무엇이
       io.observe(el);
     }
     return () => { c.dead = true; io?.disconnect(); };
-  }, [run, q1, a1, q2, a2, finish]);
+  }, [run, q1, a1, a2, finish]);
 
   // 내용이 늘면 채팅 영역을 아래로
   useEffect(() => {
