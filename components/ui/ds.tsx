@@ -60,7 +60,8 @@ export function SectionHead({ eyebrow, title, lead, align = "left", className = 
 /** 카드: 흰 배경 · 1px 선 · 12px 모서리. tone="alt" 는 연회색 배경 */
 export const CARD = "bg-white border border-lineAlt rounded-ds";
 export const CARD_ALT = "bg-sand border border-transparent rounded-ds";
-export const CARD_HOVER = "group transition-[transform,translate,scale,box-shadow,border-color] duration-300 ease-out hover:-translate-y-[4px] hover:shadow-md hover:border-lineNeutral active:scale-[.985]";
+/** 카드 생동감: PC 는 호버, 터치 기기는 화면 가운데 띠를 지날 때 RevealObserver 가 .is-focus 를 붙여 같은 강조를 켠다(globals.css .card-live) */
+export const CARD_HOVER = "card-live group transition-[transform,translate,scale,box-shadow,border-color] duration-300 ease-out hover:-translate-y-[4px] hover:shadow-md hover:border-lineNeutral active:scale-[.985]";
 /** 모바일 가로 스와이프 줄 (드래그로 넘김, 데스크톱은 그리드) */
 export const SWIPE = "flex gap-[16px] overflow-x-auto snap-x snap-mandatory -mx-[20px] px-[20px] pb-[8px] scrollbar-none [-webkit-overflow-scrolling:touch] md:grid md:overflow-visible md:mx-0 md:px-0 md:pb-0 md:snap-none";
 export const SWIPE_ITEM = "swipe-item flex-none w-[82%] snap-start md:w-auto";

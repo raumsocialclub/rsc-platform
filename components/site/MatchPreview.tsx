@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Txt, lines, nowrap } from "@/components/cms/Txt";
-import { Badge, ButtonLink, CARD, Container } from "@/components/ui/ds";
+import { Badge, ButtonLink, CARD, CARD_HOVER, Container } from "@/components/ui/ds";
 import type { DocData } from "@/lib/cms/get";
 import { s } from "@/lib/cms/get";
 import { PREREG_HREF } from "@/lib/settings/matchPreview";
@@ -51,7 +51,7 @@ export function MatchPreview({ doc }: { doc: DocData }) {
             {s(doc, "pointsTitle") && <h2 data-reveal className="t-heading-1 md:t-title-3 text-label text-center mb-[28px] md:mb-[36px]">{nowrap(s(doc, "pointsTitle"))}</h2>}
             <div className="grid grid-cols-1 gap-[12px] md:grid-cols-3 md:gap-[16px]">
               {points.map(([k, v], i) => (
-                <div key={i} data-reveal style={{ "--d": `${i * 90}ms` } as React.CSSProperties} className={`${CARD} p-[24px] md:p-[28px]`}>
+                <div key={i} data-reveal style={{ "--d": `${i * 90}ms` } as React.CSSProperties} className={`${CARD} ${CARD_HOVER} p-[24px] md:p-[28px]`}>
                   <div className="w-[40px] h-[40px] rounded-ds-sm bg-[rgba(var(--ds-primary-rgb),.08)] text-primary flex items-center justify-center t-label-1 font-bold mb-[18px]">{String(i + 1).padStart(2, "0")}</div>
                   {k && <div className="t-heading-2 text-label mb-[8px]">{nowrap(k)}</div>}
                   <div className="t-body-2-reading text-labelAlt text-pretty"><Txt v={v} /></div>

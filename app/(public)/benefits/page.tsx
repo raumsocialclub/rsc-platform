@@ -4,7 +4,7 @@ import { Header } from "@/components/site/Header";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { UpButton } from "@/components/site/UpButton";
 import { Txt, lines } from "@/components/cms/Txt";
-import { Badge, ButtonLink, CARD, Container } from "@/components/ui/ds";
+import { Badge, ButtonLink, CARD, CARD_HOVER, Container } from "@/components/ui/ds";
 import { getPageDocs, list, s } from "@/lib/cms/get";
 import { getSettings } from "@/lib/settings/get";
 import { hasPrice, isLeadHiddenHref } from "@/lib/settings/leadMode";
@@ -68,7 +68,7 @@ export default async function BenefitsPage() {
             </div>
             <div className="grid gap-[16px]">
               {groups.map((g, gi) => (
-                <div key={g.name} data-reveal style={{ "--d": `${gi * 80}ms` } as React.CSSProperties} className={`${CARD} overflow-hidden`}>
+                <div key={g.name} data-reveal style={{ "--d": `${gi * 80}ms` } as React.CSSProperties} className={`${CARD} ${CARD_HOVER} overflow-hidden`}>
                   <div className="px-[20px] py-[12px] bg-sand t-label-1 font-semibold text-labelNeutral">{g.name}</div>
                   {g.rows.map((r, ri) => {
                     const ls = lines(r.lines);

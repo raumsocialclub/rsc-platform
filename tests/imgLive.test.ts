@@ -25,7 +25,11 @@ describe("img-live (사진 호버·누름 효과)", () => {
     expect(css).not.toMatch(/\.img-live-hero > img \{ animation/);
     expect(css).toMatch(/@media \(max-width: 760px\) \{\s*@supports \(animation-timeline: view\(\)\) \{\s*\.swipe-item \{ animation: rsc-swipe-focus linear both; animation-timeline: view\(inline\)/);
     const ds = read("components/ui/ds.tsx");
-    expect(ds).toMatch(/CARD_HOVER = "group transition-\[transform,translate,scale,box-shadow,border-color\][^"]*active:scale-\[\.985\]"/);
+    expect(ds).toMatch(/CARD_HOVER = "card-live group transition-\[transform,translate,scale,box-shadow,border-color\][^"]*active:scale-\[\.985\]"/);
+    // 터치 기기: 가운데 띠를 지나는 카드에 .is-focus → 호버와 같은 강조 (RevealObserver 가 토글)
+    expect(css).toMatch(/@media \(hover: none\)[\s\S]*html\.js \.card-live\.is-focus[\s\S]*translateY\(-4px\)/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*\.card-live\.is-focus \{ transform: none/);
+    expect(read("components/site/RevealObserver.tsx")).toMatch(/\(hover: none\)[\s\S]*toggle\("is-focus"[\s\S]*rootMargin: "-38% 0px -38% 0px"/);
     expect(ds).toMatch(/SWIPE_ITEM = "swipe-item /);
     const ro = read("components/site/RevealObserver.tsx");
     expect(ro).toContain('addEventListener("touchstart", noop, { passive: true })');

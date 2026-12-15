@@ -4,7 +4,7 @@ import { Header } from "@/components/site/Header";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { UpButton } from "@/components/site/UpButton";
 import { Txt, lines } from "@/components/cms/Txt";
-import { CARD, Container } from "@/components/ui/ds";
+import { CARD, CARD_HOVER, Container } from "@/components/ui/ds";
 import { PartnerForm } from "@/components/partner/PartnerForm";
 import type { PartnerKind } from "@/lib/partner/types";
 import { getBrand, getDoc, list, s } from "@/lib/cms/get";
@@ -57,7 +57,7 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
               <h2 id="partner-tracks" data-reveal className="t-heading-1 text-label mb-[16px]">{s(d, "tracksTitle")}</h2>
               <div className="grid gap-[16px] md:grid-cols-3">
                 {tracks.map((t, i) => (
-                  <div key={t.title} data-reveal style={{ "--d": `${i * 80}ms` } as React.CSSProperties} className={`${CARD} p-[24px] flex flex-col`}>
+                  <div key={t.title} data-reveal style={{ "--d": `${i * 80}ms` } as React.CSSProperties} className={`${CARD} ${CARD_HOVER} p-[24px] flex flex-col`}>
                     <div className="t-caption-1 text-labelAssist mb-[6px]">{String(i + 1).padStart(2, "0")}</div>
                     <h3 className="t-headline-1 text-label mb-[10px] text-pretty">{t.title}</h3>
                     <p className="t-body-2-reading text-labelAlt text-pretty mb-[14px]"><Txt v={t.body} /></p>
@@ -76,7 +76,7 @@ export default async function PartnerPage({ searchParams }: { searchParams: Prom
 
           {guide.length > 0 && (
             <section data-fold aria-labelledby="partner-guide">
-              <div data-reveal className={`${CARD} p-[24px] md:p-[32px]`}>
+              <div data-reveal className={`${CARD} ${CARD_HOVER} p-[24px] md:p-[32px]`}>
                 <h2 id="partner-guide" className="t-heading-1 text-label mb-[14px]">{s(d, "guideTitle")}</h2>
                 <ol className="grid gap-[10px] md:grid-cols-2 list-none m-0 p-0">
                   {guide.map((g, i) => (

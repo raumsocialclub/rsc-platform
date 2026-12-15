@@ -74,7 +74,7 @@ export default async function PricingPage() {
             <SectionHead eyebrow={s(programs, "label")} title={s(programs, "title")} lead={s(programs, "lead")} reveal />
             <div className="md:hidden grid gap-[12px] mt-[24px]">
               {list<Row>(programs, "rows").map((r, i) => (
-                <div key={i} data-reveal style={{ "--d": `${(i % 3) * 70}ms` } as React.CSSProperties} className={`${CARD} p-[20px]`}>
+                <div key={i} data-reveal style={{ "--d": `${(i % 3) * 70}ms` } as React.CSSProperties} className={`${CARD} ${CARD_HOVER} p-[20px]`}>
                   <div className="flex justify-between items-start gap-[12px]">
                     <div><b className="t-headline-2 text-label">{r.name}</b>{r.sub && <div className={SUB}>{r.sub}</div>}</div>
                     <div className="text-right flex-none"><b className="t-headline-2 text-label whitespace-nowrap">{r.price}</b>{r.priceSub && <div className={SUB}><Txt v={r.priceSub} breaks="hard" /></div>}</div>
@@ -112,7 +112,7 @@ export default async function PricingPage() {
             </div>
             <div className="md:hidden grid gap-[12px] mt-[16px]">
               {list<PathRow>(path, "rows").map((r, i) => (
-                <div key={i} data-reveal style={{ "--d": `${(i % 3) * 70}ms` } as React.CSSProperties} className={`${CARD} p-[20px] ${r.highlight ? "border-primary bg-[rgba(var(--ds-primary-rgb),.04)]" : ""}`}>
+                <div key={i} data-reveal style={{ "--d": `${(i % 3) * 70}ms` } as React.CSSProperties} className={`${CARD} ${CARD_HOVER} p-[20px] ${r.highlight ? "border-primary bg-[rgba(var(--ds-primary-rgb),.04)]" : ""}`}>
                   <div className="flex justify-between items-start gap-[12px]">
                     <b className="t-headline-2 text-label">{r.a}</b>
                     <b className="t-headline-2 text-label whitespace-nowrap flex-none">{r.b}</b>
@@ -145,7 +145,7 @@ export default async function PricingPage() {
               {(["conversions", "rules"] as const).map((key, ki) => {
                 const rows = list<{ k: string; v: string }>(policy, key);
                 return (
-                  <div key={key} data-reveal style={{ "--d": `${ki * 90}ms` } as React.CSSProperties} className={`${CARD} p-[24px]`}>
+                  <div key={key} data-reveal style={{ "--d": `${ki * 90}ms` } as React.CSSProperties} className={`${CARD} ${CARD_HOVER} p-[24px]`}>
                     <div className="t-headline-2 text-label mb-[12px]">{s(policy, key === "conversions" ? "leftTitle" : "rightTitle")}</div>
                     <div className="grid">
                       {rows.map((r, i) => (
