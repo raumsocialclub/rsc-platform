@@ -22,7 +22,7 @@ function Bold({ text }: { text: string }) {
     <>
       {parts.map((p, i) => (
         <span key={i}>
-          {i > 0 && <strong className="font-bold text-label">{BRAND}</strong>}
+          {i > 0 && <strong className="font-bold text-primary">{BRAND}</strong>}
           {p}
         </span>
       ))}
@@ -113,7 +113,7 @@ export function AboutPhoneChat({ q1, a1, q2, a2, quote, placeholder = "무엇이
           <div className="flex items-center justify-between px-[16px] pt-[44px] pb-[8px]">
             <span className="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-[#ecebe6] text-[11px] text-[#555]">≡</span>
             <span className="text-[12px] font-semibold tracking-tight">AI에게 물어보기</span>
-            <span className="rounded-full bg-[#1b1b1b] px-[9px] py-[3px] text-[9px] font-semibold text-white">로그인</span>
+            <span className="rounded-full bg-primary px-[9px] py-[3px] text-[9px] font-semibold text-white">로그인</span>
           </div>
           {/* 본문 */}
           <div ref={scrollRef} className="relative flex-1 overflow-hidden px-[14px] pb-[8px] scroll-smooth" style={{ overflowY: "hidden" }}>
@@ -125,7 +125,7 @@ export function AboutPhoneChat({ q1, a1, q2, a2, quote, placeholder = "무엇이
               <div className="flex flex-col gap-[10px] pt-[6px]">
                 {msgs.map((m, i) =>
                   m.role === "user" ? (
-                    <div key={i} className="self-end max-w-[86%] rounded-[16px] rounded-br-[6px] bg-[#ecebe6] px-[12px] py-[8px] text-[11.5px] leading-[1.45] text-[#1b1b1b] animate-[rsc-pop_.35s_ease-out]">{m.text}</div>
+                    <div key={i} className="self-end max-w-[86%] rounded-[16px] rounded-br-[6px] bg-[rgba(var(--ds-primary-rgb),.08)] px-[12px] py-[8px] text-[11.5px] leading-[1.45] text-[#1b1b1b] animate-[rsc-pop_.35s_ease-out]">{m.text}</div>
                   ) : (
                     <div key={i} className="whitespace-pre-line text-[11.5px] leading-[1.6] text-[#333] pr-[4px]">
                       <Bold text={m.text} />
@@ -144,7 +144,7 @@ export function AboutPhoneChat({ q1, a1, q2, a2, quote, placeholder = "무엇이
                   </div>
                 )}
                 {showQuote && (
-                  <div className="mt-[4px] rounded-[14px] bg-white px-[14px] py-[14px] shadow-[0_6px_18px_rgba(0,0,0,.06)] animate-[rsc-pop_.5s_ease-out]">
+                  <div className="mt-[4px] rounded-[14px] bg-white border-l-[3px] border-primary px-[14px] py-[14px] shadow-[0_6px_18px_rgba(0,0,0,.06)] animate-[rsc-pop_.5s_ease-out]">
                     <div className="text-[9.5px] font-semibold tracking-wide text-primary">RAUM SOCIAL CLUB</div>
                     <div className="mt-[6px] whitespace-pre-line text-[13px] font-bold leading-[1.45] tracking-tight text-[#1b1b1b]">{quote}</div>
                   </div>
@@ -157,9 +157,9 @@ export function AboutPhoneChat({ q1, a1, q2, a2, quote, placeholder = "무엇이
             <div className={`flex items-center gap-[8px] rounded-full bg-white px-[12px] py-[8px] shadow-[0_2px_10px_rgba(0,0,0,.08)] ${empty ? "" : "opacity-70"}`}>
               <span className="text-[14px] leading-none text-[#666]">+</span>
               <span className="flex-1 truncate text-[11px] leading-[1.3]">
-                {draft ? <span className="text-[#1b1b1b]">{draft}<span className="ml-[1px] inline-block h-[12px] w-[1.5px] translate-y-[2px] bg-[#1b1b1b] animate-pulse" /></span> : <span className="text-[#9a9a9a]">{placeholder}</span>}
+                {draft ? <span className="text-[#1b1b1b]">{draft}<span className="ml-[1px] inline-block h-[12px] w-[1.5px] translate-y-[2px] bg-primary animate-pulse" /></span> : <span className="text-[#9a9a9a]">{placeholder}</span>}
               </span>
-              <span className={`flex h-[22px] w-[22px] items-center justify-center rounded-full text-[11px] text-white transition-colors ${draft ? "bg-[#1b1b1b]" : "bg-[#cfcfcf]"}`}>↑</span>
+              <span className={`flex h-[22px] w-[22px] items-center justify-center rounded-full text-[11px] text-white transition-colors ${draft ? "bg-primary" : "bg-[#cfcfcf]"}`}>↑</span>
             </div>
           </div>
         </div>
