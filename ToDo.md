@@ -193,6 +193,7 @@
 - [x] 공용 `CARD_HOVER` 에 `card-live` 표식. `RevealObserver` 가 터치 기기(hover: none)에서 카드가 화면 가운데 띠(위아래 38% 제외)를 지나는 동안 `.is-focus` 를 붙였다 떼고, globals.css 가 그때 떠오름(4px)·버건디 톤 그림자·버건디 45% 테두리를 켠다. 떠날 때 자연스럽게 꺼짐. 동작 줄이기 설정이면 꺼짐. PC 호버는 그대로.
 - [x] 아직 호버가 없던 카드 목록(혜택 그룹, 제휴 카드, 가격 표 카드 3곳, 매칭 미리보기)에도 `CARD_HOVER` 적용 → 사이트 모든 박스 카드가 같은 효과.
 - [x] tests/imgLive.test.ts 에 규칙 단언 추가. 329 통과. 아이폰 에뮬레이션 Playwright 로 /social·홈에서 가운데 카드만 켜지고 스크롤하면 옮겨 가는 것 확인.
+- [x] 프로덕션 배포 (사용자 「배포해」, 2026-12-15): 423f91b · dpl_2gdF6jWukyhtAXDUHoRVAMh3d2ib → www.raumsocialclub.co.kr. 실서버 /social 카드에 card-live 표식, CSS 에 .card-live.is-focus 규칙 확인.
 
 ## M38. 홈 「라움소셜클럽이란」 → 아이폰 화면 속 AI 채팅 연출 (사용자 요청, 2026-12-15)
 - [x] `components/site/AboutPhoneChat.tsx`: CSS 로 그린 아이폰 프레임(다이내믹 아일랜드·측면 버튼) 안에 AI 채팅 화면. 섹션이 화면에 들어오면 질문 1 타이핑 → 전송 → 「답변 준비 중」 → 답변(본문 1) 글자 단위 출력 → 질문 2 → 답변(본문 2) → 인용문 카드. GIF 가 아니라 코드라 가볍고 글자가 선명하며 CMS 본문을 그대로 씀. 끝나면 「다시 보기」. prefers-reduced-motion 이면 완성 화면만. 특정 AI 서비스 로고·이름은 쓰지 않고 「AI에게 물어보기」로 표기.
