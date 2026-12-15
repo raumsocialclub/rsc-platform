@@ -7,6 +7,7 @@ import { TrackHero } from "@/components/site/TrackHero";
 import { TrackSwitch } from "@/components/site/TrackSwitch";
 import { FaqSection } from "@/components/site/FaqSection";
 import { VerifySection } from "@/components/site/VerifySection";
+import { MembershipCard } from "@/components/site/MembershipCard";
 import { CtaBand } from "@/components/site/CtaBand";
 import { Txt, lines, nowrap } from "@/components/cms/Txt";
 import { getPageDocs, list, on, s } from "@/lib/cms/get";
@@ -86,6 +87,7 @@ export default async function SocialPage() {
               {tierItems.map((c, i) => (
                 <article key={i} data-reveal style={{ "--d": `${i * 90}ms` } as React.CSSProperties} className={`${c.dark ? "bg-inverseBg text-inverseLabel border border-transparent rounded-ds" : CARD} ${CARD_HOVER} p-[24px] md:p-[32px] flex flex-col relative`}>
                   {c.badge && <span className={`absolute top-[20px] right-[20px] md:top-[24px] md:right-[24px] t-caption-1 font-semibold px-[10px] py-[4px] rounded-pill ${c.dark ? "bg-white/15 text-inverseLabel" : "bg-[rgba(var(--ds-primary-rgb),.08)] text-primary"}`}>{c.badge}</span>}
+                  <MembershipCard label={c.label} name={c.name} tone={c.dark ? "dark" : "light"} className="w-full max-w-[340px] md:max-w-[360px] mb-[24px] md:mb-[28px]" />
                   <div className={`t-caption-1 font-semibold mb-[8px] ${c.dark ? "text-inversePrimary" : "text-primary"}`}>{c.label}</div>
                   <h3 className={`t-title-3 md:t-title-2 mb-[8px] ${c.dark ? "text-inverseLabel" : "text-label"}`}>{nowrap(c.name)}</h3>
                   <p className={`t-body-2-reading text-pretty mb-[20px] md:mb-[24px] ${c.dark ? "text-[rgba(247,247,248,.7)]" : "text-labelAlt"}`}><Txt v={c.desc} /></p>
