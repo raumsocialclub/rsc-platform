@@ -202,28 +202,27 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   html.js .img-live.is-in > img { scale: 1; }
 }
 /* ---------- 멤버십 카드 (.mcard, components/site/MembershipCard.tsx) ----------
- * [스크롤] 카드가 화면 아래에서 올라올 때 기울어진 채 떠오르고(entry), 가운데서 바르게 선 뒤, 위로 빠져나갈 때 반대로 살짝 기운다 → 스크롤을 따라 계속 움직인다.
- *   animation-timeline: view() 지원 브라우저만. 미지원이면 바깥 data-reveal 등장만 쓴다.
- * [항상] 2.4° 안쪽에서 천천히 떠다닌다(float). [PC 호버] 살짝 기울어지며 그림자가 커진다. 동작 줄이기면 모두 끈다. */
-.mcard-scene { perspective: 1200px; }
+ * [스크롤 등장] 카드가 화면에 들어오는 동안(entry 0%→100%)만 움직인다: 뒤로 젖혀지고(rotateX 55°) 내려앉은 채 시작해 반듯하게 선다. 그 뒤로는 기울기 0 — 가만히 보면 항상 제자리.
+ *   animation-timeline: view() 지원 브라우저만. 미지원이면 바깥 data-reveal 등장만.
+ * [항상] 위아래로만 6px 떠다닌다(회전 없음). [PC 호버] 살짝 떠오르고 그림자 커짐. 동작 줄이기면 모두 끔. */
+.mcard-scene { perspective: 900px; }
 .mcard-scroll { transform-style: preserve-3d; will-change: transform; }
 .mcard { box-shadow: 0 18px 40px -14px rgba(23,23,23,.35), 0 2px 6px rgba(23,23,23,.08); transition: transform .5s cubic-bezier(.22,1,.36,1), box-shadow .5s ease; animation: rsc-card-float 6s ease-in-out infinite; }
 .mcard-light { background: linear-gradient(135deg, #ffffff 0%, #f6f4f5 55%, #efe9eb 100%); border: 1px solid rgba(var(--ds-primary-rgb), .22); }
 .mcard-dark { background: linear-gradient(135deg, var(--ds-primary) 0%, var(--ds-primary-strong) 60%, var(--ds-primary-heavy) 100%); border: 1px solid rgba(255,255,255,.14); }
 .mcard-sheen { background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.28) 47%, rgba(255,255,255,0) 60%); mix-blend-mode: soft-light; }
 .mcard-dark .mcard-sheen { background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.18) 47%, rgba(255,255,255,0) 60%); mix-blend-mode: normal; }
-@keyframes rsc-card-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(-.6deg); } }
-@keyframes rsc-card-fly {
-  0%   { transform: translateY(70px) rotateX(18deg) rotateY(-14deg) scale(.92); opacity: .0; }
-  22%  { opacity: 1; }
-  40%, 60% { transform: translateY(0) rotateX(0) rotateY(0) scale(1); opacity: 1; }
-  100% { transform: translateY(-40px) rotateX(-8deg) rotateY(10deg) scale(.97); opacity: 1; }
+@keyframes rsc-card-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes rsc-card-rise {
+  0%   { transform: translateY(90px) rotateX(55deg) scale(.86); opacity: 0; }
+  35%  { opacity: 1; }
+  100% { transform: translateY(0) rotateX(0deg) scale(1); opacity: 1; }
 }
 @supports (animation-timeline: view()) {
-  .mcard-scroll { animation: rsc-card-fly linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  .mcard-scroll { transform-origin: 50% 100%; animation: rsc-card-rise cubic-bezier(.22,1,.36,1) both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
 }
 @media (hover: hover) {
-  .group:hover .mcard, .mcard:hover { transform: translateY(-8px) rotateX(5deg) rotateY(-6deg); box-shadow: 0 28px 50px -16px rgba(23,23,23,.45), 0 4px 10px rgba(23,23,23,.1); animation-play-state: paused; }
+  .group:hover .mcard, .mcard:hover { transform: translateY(-8px); box-shadow: 0 28px 50px -16px rgba(23,23,23,.45), 0 4px 10px rgba(23,23,23,.1); animation-play-state: paused; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mcard, .mcard-scroll { animation: none; }

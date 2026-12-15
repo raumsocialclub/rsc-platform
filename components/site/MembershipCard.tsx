@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
  * tone="light": 흰 카드 + 버건디(사이트 포인트색) 글씨 · tone="dark": 버건디 카드 + 흰 글씨.
  * 카드 안 글자는 영문만(MEMBERSHIP · 등급 · PRIVATE SOCIAL CLUB) — 한글 이름은 카드 아래 본문이 설명한다. `name` 은 접근성 라벨에만 쓴다.
  * 로고 PNG 는 흰색 단색이라 CSS mask 로 원하는 색을 입힌다(파일 추가 없음).
- * 움직임(globals.css .mcard-*): 스크롤에 따라 기울어지며 떠오르고(animation-timeline: view), 가만히 있어도 살짝 떠다니며, PC 호버 시 기울어진다.
+ * 움직임(globals.css .mcard-*): 화면에 들어올 때만 뒤로 젖혀진 채 올라와 반듯하게 선다(animation-timeline: view, 들어오는 구간만). 서 있을 때는 기울기 없이 위아래로만 살짝 떠다닌다. PC 호버 시 살짝 떠오른다.
  */
 type Props = { label: string; name: string; tone: "light" | "dark"; className?: string };
 
@@ -36,12 +36,10 @@ export function MembershipCard({ label, name, tone, className = "" }: Props) {
             <div aria-hidden className={`h-[14%] min-h-[22px] aspect-[529/638] ${ink}`} style={mask("/images/logo-emblem.png")} />
           </div>
           {/* 하단: 등급 (영문만 — 한글 설명은 카드 아래 본문에 있음) */}
-          <div className="absolute left-[7%] right-[7%] bottom-[10%] flex items-end justify-between gap-[12px]">
-            <div className="min-w-0">
-              <div className={`text-[8.5px] md:text-[9.5px] font-medium tracking-[.3em] ${text} opacity-70`}>MEMBERSHIP</div>
-              <div className={`mt-[5px] font-serif text-[22px] md:text-[26px] font-semibold uppercase tracking-[.2em] leading-none ${text}`}>{label}</div>
-            </div>
-            <div className={`text-[8.5px] md:text-[9.5px] font-medium tracking-[.24em] ${text} opacity-60 whitespace-nowrap`}>PRIVATE SOCIAL CLUB</div>
+          <div className="absolute left-[7%] right-[7%] bottom-[9%] min-w-0">
+            <div className={`text-[8.5px] md:text-[9.5px] font-medium tracking-[.3em] ${text} opacity-70`}>MEMBERSHIP</div>
+            <div className={`mt-[4px] font-serif text-[21px] md:text-[26px] font-semibold uppercase tracking-[.18em] leading-none whitespace-nowrap ${text}`}>{label}</div>
+            <div className={`mt-[7px] text-[8px] md:text-[9px] font-medium tracking-[.24em] ${text} opacity-60 whitespace-nowrap`}>PRIVATE SOCIAL CLUB</div>
           </div>
         </div>
       </div>
