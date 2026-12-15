@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { Header } from "@/components/site/Header";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { UpButton } from "@/components/site/UpButton";
-import { ImageBlock } from "@/components/site/ImageBlock";
 import { SitePopups } from "@/components/site/SitePopups";
 import { GateHero, type GateTrack } from "@/components/site/GateHero";
 import { TrackCards } from "@/components/site/TrackCards";
+import { AboutPhoneChat } from "@/components/site/AboutPhoneChat";
 import { CtaBand } from "@/components/site/CtaBand";
 import { listLivePopups } from "@/lib/popups/queries";
 import { Txt } from "@/components/cms/Txt";
@@ -67,14 +67,15 @@ export default async function HomePage() {
       {on(about, "visible") && (
         <section id="about" data-fold className={SECTION}>
           <Container>
-            <div className="grid grid-cols-1 gap-[32px] md:grid-cols-2 md:gap-[64px] items-center">
+            <div className="grid grid-cols-1 gap-[36px] md:grid-cols-2 md:gap-[64px] items-center">
               <div data-reveal>
                 <SectionHead eyebrow={eyebrow(s(about, "label"))} title={s(about, "title")} />
-                <p className={`${BODY} mt-[24px]`}><Txt v={s(about, "p1")} breaks="hard" /></p>
-                <p className={`${BODY} mt-[14px]`}><Txt v={s(about, "p2")} /></p>
-                <blockquote className="mt-[28px] border-l-[3px] border-primary pl-[18px] t-headline-2 text-label text-pretty"><Txt v={s(about, "quote")} /></blockquote>
+                <p className={`${BODY} mt-[24px]`}><Txt v={s(about, "lead")} /></p>
+                <blockquote className="hidden md:block mt-[28px] border-l-[3px] border-primary pl-[18px] t-headline-2 text-label text-pretty"><Txt v={s(about, "quote")} /></blockquote>
               </div>
-              <ImageBlock src={s(about, "image")} alt="라움의 공간" className="aspect-[4/3] md:aspect-[4/5] rounded-ds" reveal sizes="(min-width: 761px) 50vw, 100vw" />
+              <div data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
+                <AboutPhoneChat q1={s(about, "q1")} a1={s(about, "p1")} q2={s(about, "q2")} a2={s(about, "p2")} quote={s(about, "quote")} />
+              </div>
             </div>
           </Container>
         </section>
