@@ -195,6 +195,7 @@
 - [x] `/social` 멤버십 카드(라움 클래식·라움 프리베) 상단에 배치, PC 최대 360px · 모바일 최대 340px. 테스트 329 통과, PC·아이폰 에뮬레이션 스크린샷 확인.
 - [x] 2차(사용자 피드백): 카드 안 글자는 영문만 — 「MEMBERSHIP」 작은 글씨 + 등급(CLASSIC · PRIVÉ) 세리프 대문자 자간 + 「PRIVATE SOCIAL CLUB」. 한글 이름은 카드 아래 본문에만.
 - [x] 3차(사용자 피드백): 서 있을 때 기울기 0 — 떠다님은 위아래만, 스크롤 효과는 「들어오는 구간」에만(뒤로 젖혀진 채 올라와 반듯하게 섬, 나갈 때는 가만히). 호버도 회전 없이 떠오르기만. 모바일에서 등급 글자와 PRIVATE SOCIAL CLUB 이 겹치던 것 → 세 줄 세로 배치(MEMBERSHIP / 등급 / PRIVATE SOCIAL CLUB)로 수정.
+- [x] 프로덕션 배포 (사용자 「배포해」, 2026-12-15): 4d66d9c · dpl_DcfSHYQZJ4Lna1CxJrTVsoGKdZ9V → www.raumsocialclub.co.kr. 실서버 /social 에 멤버십 카드 2장(흰·버건디) 렌더 확인.
 
 ## M39. 모바일 카드 스크롤 강조 — 터치 기기에서 PC 호버와 같은 생동감 (사용자 요청, 2026-12-15)
 - [x] 공용 `CARD_HOVER` 에 `card-live` 표식. `RevealObserver` 가 터치 기기(hover: none)에서 카드가 화면 가운데 띠(위아래 38% 제외)를 지나는 동안 `.is-focus` 를 붙였다 떼고, globals.css 가 그때 떠오름(4px)·버건디 톤 그림자·버건디 45% 테두리를 켠다. 떠날 때 자연스럽게 꺼짐. 동작 줄이기 설정이면 꺼짐. PC 호버는 그대로.
